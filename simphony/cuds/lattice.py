@@ -43,6 +43,7 @@ class LatticeNode:
     """
     A single node of a lattice.
 
+<<<<<<< HEAD
     Attributes:
     -----------
     id: tuple of D x int
@@ -79,6 +80,40 @@ class LatticeNode:
         for key in data:
             self.data[key] = copy.deepcopy(data[key])
         # end for
+=======
+    Parameters:
+    -----------
+    id: tuple of D x int
+        node index coordinate
+    lat_node: reference to a LatticeNode object
+        data copied from the given node
+    """
+    def __init__(self, id, lat_node=None):
+        self.id = tuple(id)
+        self.data = dc.DataContainer()
+
+        if lat_node is not None:
+            self.copy_data(lat_node)
+        # end if
+
+    # -----------------------------------------------------------------------
+    def copy_data(self, lat_node):
+        """Copy data from the given node.
+
+        Parameters:
+        -----------
+        lat_node: reference to a LatticeNode object
+        """
+        if lat_node is None:
+            return
+        # end if
+
+        for key in lat_node.data:
+            self.data[key] = copy.deepcopy(lat_node.data[key])
+        # end for
+
+    # -----------------------------------------------------------------------
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
 # end
 
 
@@ -89,7 +124,11 @@ class Lattice:
     """
     A Bravais lattice; stores references to LatticeNodes.
 
+<<<<<<< HEAD
     Attributes:
+=======
+    Parameters:
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
     -----------
     name: string
     type: string
@@ -106,7 +145,11 @@ class Lattice:
         self.base_vect = np.array(base_vect, dtype=np.float)
         self.size = np.array(size, dtype=np.uint32)
         self.origin = np.array(origin, dtype=np.float)
+<<<<<<< HEAD
         self._lat_nodes = np.empty(size, dtype=object)
+=======
+        self.lat_nodes = np.empty(size, dtype=object)
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
 
     # -----------------------------------------------------------------------
     def get_node(self, id):
@@ -121,12 +164,16 @@ class Lattice:
         A reference to a LatticeNode object
         """
         tuple_id = tuple(id)
+<<<<<<< HEAD
 
         if self._lat_nodes[tuple_id] is None:
             return LatticeNode(tuple_id)
         else:
             return LatticeNode(tuple_id, self._lat_nodes[tuple_id].data)
         # end if else
+=======
+        return LatticeNode(tuple_id, self.lat_nodes[tuple_id])
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
 
     # -----------------------------------------------------------------------
     def update_node(self, lat_node):
@@ -138,12 +185,19 @@ class Lattice:
             data copied from the given node
         """
         id = lat_node.id
+<<<<<<< HEAD
 
         if self._lat_nodes[id] is None:
             self._lat_nodes[id] = LatticeNode(id, lat_node.data)
         else:
             self._lat_nodes[id].clone_data(lat_node.data)
         # end if else
+=======
+        if self.lat_nodes[id] is None:
+            self.lat_nodes[id] = LatticeNode(id, lat_node)
+        else:
+            self.lat_nodes[id].copy_data(lat_node)
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
 
     # -----------------------------------------------------------------------
     def iter_nodes(self, ids=None):
@@ -158,7 +212,11 @@ class Lattice:
         A generator for LatticeNode objects
         """
         if ids is None:
+<<<<<<< HEAD
             for id, val in np.ndenumerate(self._lat_nodes):
+=======
+            for id, val in np.ndenumerate(self.lat_nodes):
+>>>>>>> b3fa78c7574b6f8e0e3c8dc1871198da0496e2cc
                 yield self.get_node(id)
         else:
             for id in ids:
