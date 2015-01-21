@@ -53,14 +53,12 @@ class CudsFile(object):
         filename : str
             Name of file to be opened.
 
-
         mode: str
             The mode to open the file:
                 * *'w'*: Write; a new file is created (an existing file
                   with the same name would be deleted).
                 * *'a'*: Append; an existing file is opened for reading and
                   writing, and if the file does not exist it is created.
-
 
         title : str
             Title attribute of root node (only applies to a file which
@@ -100,7 +98,6 @@ class CudsFile(object):
             keywords to be copied from lattice to FileLattice.
             If 'none' then copy everything.
 
-
         Returns
         ----------
         FileLattice
@@ -115,7 +112,6 @@ class CudsFile(object):
         lat = FileLattice(self, name, lattice._type, lattice._base_vect,
                             lattice._size, lattice._origin)
         self._lattices[name] = (lat, self._file.root.lattice)
-
 
         # copy the contents of the lattice to the file
         for node in lattice.iter_nodes():
@@ -134,6 +130,8 @@ class CudsFile(object):
         """
         if name in self._lattices:
             self._file.getNode(self._lattices[name][1], name)._f_remove()
+            self._file.getNode(self._lattices[name][1],
+                               name+'_bitmask')._f_remove()
             del self._lattices[name]
         else:
             raise ValueError(
@@ -192,7 +190,7 @@ class CudsFile(object):
             return self._lattices[name][0]
         elif name in self._file.root.lattice:
             F = self._file.root.lattice._v_leaves[name].attrs
-            lat = FileLattice(self._file, name, F.type, F.base_vect,
+            lat = FileLattice(self, name, F.type, F.base_vect,
                               F.size, F.origin)
             self._lattices[name] = lat
             return lat

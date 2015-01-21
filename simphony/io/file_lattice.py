@@ -67,7 +67,7 @@ class FileLattice:
             # Update column description class.
             data = {}
             for key in self._table.coldescrs:
-                if not key == 'NAME':
+                if not key == 'INDEX':
                     data[eval('CUBA.'+key)] = self._table[:][key][0]
             if not data == {}:
                 self._update_coldescr(data, data.keys())
@@ -80,7 +80,7 @@ class FileLattice:
         generating a dense table.
         """
         self._ColDescr = type("IsDescription", (IsDescription,),
-                              {'NAME': Int32Col(pos=0,
+                              {'INDEX': Int32Col(pos=0,
                                shape=len(self._base_vect))})
 
     def _update_coldescr(self, data, keywords):
@@ -95,7 +95,7 @@ class FileLattice:
         # after CUBA keywords where prefix 'CUBA.' is removed from the name.
         # TODO: Could use one predefined dictionary instead of the following
         # data type comparison
-        # CD = self._ColDescr
+
         for key in keywords:
             # ND data has a different type than 1D
             if any([type(data[key]) == list,
@@ -188,11 +188,11 @@ class FileLattice:
                                      self._ColDescr, filters=filters)
         for n in xrange(numpy.prod(self._size)):
             row = self._table.row
-            row['NAME'] = self._index(n)
+            row['INDEX'] = self._index(n)
             row.append()
         self._table.flush()
-        # Max 8 data containers by default
-        atom = UInt8Atom()
+        # Max _mask_size data containers by default
+        atom = BoolAtom(shape=(self._mask_size))
         self._bitmask = F.create_carray(self._group, self._maskname,
                                         atom, self._size, filters=filters)
 
@@ -221,8 +221,9 @@ class FileLattice:
             # in column names 'CUBA.' is removed from the name string.
             new_keywords = set(copy.deepcopy(keywords))
             for key in self._table.coldescrs.keys():
-                new_keywords = new_keywords.difference(
-                    set([eval('CUBA.' + key)]))
+                if not key == "INDEX":
+                    new_keywords = new_keywords.difference(
+                        set([eval('CUBA.' + key)]))
             new_keywords = new_keywords.difference(set([CUBA(0)]))
             self._update_coldescr(lattice_node.data, new_keywords)
             filters = Filters(complevel=5, complib='zlib')
@@ -252,16 +253,17 @@ class FileLattice:
 
             # Check if larger bitmask has to be generated
             if len(self._ColDescr.columns.keys()) > self._mask_size:
-                self._mask_size = 2*self._mask_size
-                atom = eval('UInt'+str(self._mask_size)+'Atom()')
+                self._mask_size = len(self._ColDescr.columns.keys())
+                atom = BoolAtom(shape=(self._mask_size))
                 filters = Filters(complevel=5, complib='zlib')
                 self._newbitmask = \
                     self._file.create_carray(self._group,
                                              self._maskname+'_new', atom,
                                              self._size, filters=filters)
-                self._newbitmask[:] = \
-                    numpy.array(self._bitmask, dtype='uint'+str(
-                                self._mask_size))
+
+                for n in xrange(numpy.prod(self._bitmask.shape)):
+                    self._newbitmask[self._index(n)][0:self._bitmask.atom.shape[0]] = \
+                        self._bitmask[self._index(n)]
 
                 self._bitmask._f_remove()
                 self._bitmask = self._newbitmask
@@ -269,7 +271,7 @@ class FileLattice:
                     self._maskname+'_new'].rename(self._maskname)
 
     def _update_bitmask(self, id, name):
-        """ Writes a bit 1 to bitmask to flag a defined DataContainer for
+        """ Writes True to bitmask to flag a defined DataContainer for
         lattice_node at position 'id'
 
         Parameters:
@@ -278,8 +280,11 @@ class FileLattice:
             name : str
                 Name of the PyTables column that is flagged
         """
-        self._bitmask[id] = self._bitmask[id] |\
-            pow(2, self._ColDescr.columns[name]._v_pos)
+        bits = self._bitmask[id]
+        n = self._ColDescr.columns[name]._v_pos
+        newbits = numpy.array(numpy.zeros(self._mask_size),dtype=bool)
+        newbits[n] = True
+        self._bitmask[id] = bits | newbits
 
     def update_node(self, node, keywords=[]):
         """ Updates DataContainer contents for LatticeNode node
