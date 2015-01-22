@@ -1,7 +1,7 @@
 from simphony.core.cuba import CUBA
 from simphony.cuds.lattice import LatticeNode
 
-from tables import *
+import tables
 
 import numpy
 import copy
@@ -31,7 +31,7 @@ class FileLattice:
 
     """
 
-    class _ColDescr(IsDescription):
+    class _ColDescr(tables.IsDescription):
         pass
 
     def __init__(self, file, name, type, base_vect, size, origin):
@@ -79,8 +79,8 @@ class FileLattice:
         TODO: Find a more compact (and still meaningful) way of
         generating a dense table.
         """
-        self._ColDescr = type("IsDescription", (IsDescription,),
-                              {'INDEX': Int32Col(pos=0,
+        self._ColDescr = type("IsDescription", (tables.IsDescription,),
+                              {'INDEX': tables.Int32Col(pos=0,
                                shape=len(self._base_vect))})
 
     def _update_coldescr(self, data, keywords):
@@ -102,44 +102,47 @@ class FileLattice:
                     type(data[key]) == numpy.ndarray]):
                 if type(data[key][0]) == str:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: StringCol(16,
+                                          {str(key)[5:]: tables.StringCol(16,
                                            dflt="",
                                            pos=len(self._ColDescr.columns),
                                            shape=len(data[key]))})
                 elif type(data[key][0]) == long:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: Int64Col(
+                                          {str(key)[5:]: tables.Int64Col(
                                            pos=len(self._ColDescr.columns),
                                            shape=len(data[key]))})
                 elif type(data[key][0]) == float or numpy.float64:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
                                           {str(key)[5:]:
-                                           Float64Col(pos=len(
+                                           tables.Float64Col(pos=len(
                                                self._ColDescr.columns),
                                               shape=len(data[key]))})
                 elif type(data[key][0]) == int or numpy.int32:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: Int32Col(
+                                          {str(key)[5:]: tables.Int32Col(
                                            pos=len(self._ColDescr.columns),
                                            shape=len(data[key]))})
             else:
                 if type(data[key]) == str:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: StringCol(16,
+                                          {str(key)[5:]: tables.StringCol(16,
                                            dflt="",
                                            pos=len(self._ColDescr.columns))})
                 elif type(data[key]) == long:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: Int64Col(pos=len(
-                                           self._ColDescr.columns))})
+                                          {str(key)[5:]:
+                                           tables.Int64Col(
+                                           pos=len(self._ColDescr.columns))})
                 elif type(data[key]) == int or numpy.int32:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: Int32Col(pos=len(
-                                           self._ColDescr.columns))})
+                                          {str(key)[5:]:
+                                           tables.Int32Col(
+                                           pos=len(self._ColDescr.columns))})
                 elif type(data[key]) == float or numpy.float64:
                     self._ColDescr = type("_ColDescr", (self._ColDescr,),
-                                          {str(key)[5:]: Float64Col(pos=len(
-                                           self._ColDescr.columns))})
+                                          {str(key)[5:]:
+                                           tables.Float64Col(
+                                           pos=len(self._ColDescr.columns))})
 
     def _index(self, n):
         """ Return ND index of row n, where N is the dimension of the lattice
@@ -183,7 +186,7 @@ class FileLattice:
     def _create_table(self):
         """ Create default table and bitmask """
         F = self._file
-        filters = Filters(complevel=5, complib='zlib')
+        filters = tables.Filters(complevel=5, complib='zlib')
         self._table = F.create_table(self._group, self._name,
                                      self._ColDescr, filters=filters)
         for n in xrange(numpy.prod(self._size)):
@@ -192,7 +195,7 @@ class FileLattice:
             row.append()
         self._table.flush()
         # Max _mask_size data containers by default
-        atom = BoolAtom(shape=(self._mask_size))
+        atom = tables.BoolAtom(shape=(self._mask_size))
         self._bitmask = F.create_carray(self._group, self._maskname,
                                         atom, self._size, filters=filters)
 
@@ -226,7 +229,7 @@ class FileLattice:
                         set([eval('CUBA.' + key)]))
             new_keywords = new_keywords.difference(set([CUBA(0)]))
             self._update_coldescr(lattice_node.data, new_keywords)
-            filters = Filters(complevel=5, complib='zlib')
+            filters = tables.Filters(complevel=5, complib='zlib')
             newtable = self._file.create_table(self._group, "tmp",
                                                self._ColDescr,
                                                filters=filters)
@@ -254,8 +257,8 @@ class FileLattice:
             # Check if larger bitmask has to be generated
             if len(self._ColDescr.columns.keys()) > self._mask_size:
                 self._mask_size = len(self._ColDescr.columns.keys())
-                atom = BoolAtom(shape=(self._mask_size))
-                filters = Filters(complevel=5, complib='zlib')
+                atom = tables.BoolAtom(shape=(self._mask_size))
+                filters = tables.Filters(complevel=5, complib='zlib')
                 self._newbitmask = \
                     self._file.create_carray(self._group,
                                              self._maskname+'_new', atom,
@@ -282,7 +285,7 @@ class FileLattice:
         """
         bits = self._bitmask[id]
         n = self._ColDescr.columns[name]._v_pos
-        newbits = numpy.array(numpy.zeros(self._mask_size),dtype=bool)
+        newbits = numpy.array(numpy.zeros(self._mask_size), dtype=bool)
         newbits[n] = True
         self._bitmask[id] = bits | newbits
 
