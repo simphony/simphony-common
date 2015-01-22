@@ -110,7 +110,7 @@ class CudsFile(object):
                 'Lattice \'{n}\` already exists'.format(n=name))
 
         lat = FileLattice(self, name, lattice._type, lattice._base_vect,
-                            lattice._size, lattice._origin)
+                          lattice._size, lattice._origin)
         self._lattices[name] = (lat, self._file.root.lattice)
 
         # copy the contents of the lattice to the file
