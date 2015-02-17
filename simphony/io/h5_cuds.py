@@ -2,6 +2,8 @@ import tables
 
 from simphony.io.h5_particles import H5Particles
 from simphony.io.file_mesh import FileMesh
+from simphony.io.file_lattice import FileLattice
+from simphony.core.cuba import CUBA
 
 
 class H5CUDS(object):
@@ -136,6 +138,45 @@ class H5CUDS(object):
         self._handle.flush()
         return m
 
+    def add_lattice(self, lattice, record=None):
+        """Add lattice to the file.
+
+        Parameters
+        ----------
+        lattice : Lattice or MetaLattice
+            lattice to be added or in the case of MetaLattice, a new
+            FileLattice is created.
+        record : tables.IsDescription, optional
+            CUBA-datatypes to be copied from lattice to FileLattice.
+            If 'None' then copy everything to a NoUIDRecord-table.
+
+        Returns
+        ----------
+        FileLattice
+            The lattice newly added to the file.  See
+            get_lattice for more information.
+
+        """
+        if lattice.name in self._file.root.lattice:
+            raise ValueError(
+                'Lattice \'{n}\` already exists'.format(n=lattice.name))
+        filelat = FileLattice(self, lattice.name, lattice.type,
+                              lattice.base_vect, lattice.size,
+                              lattice.origin, record)
+
+        # copy the contents of the lattice to the file
+        if record is None:
+            for node in lattice.iter_nodes():
+                filelat.update_node(node)
+        else:
+            keywords = record.columns['data']._v_names
+            ckeys = list({eval('CUBA.'+k.upper()) for k in keywords})
+            for node in lattice.iter_nodes():
+                filelat.update_node(node, ckeys)
+
+        self._file.flush()
+        return filelat
+
     def get_particle_container(self, name):
         """Get particle container from file.
 
@@ -177,6 +218,28 @@ class H5CUDS(object):
             raise ValueError(
                 'Mesh \'{n}\` does not exist'.format(n=name))
 
+    def get_lattice(self, name):
+        """Get lattice from file.
+
+        The returned lattice can be used to query
+        and change the related data stored in the file. If the
+        file has been closed then the lattice should
+        no longer be used.
+
+        Parameters
+        ----------
+        name : str
+            name of lattice to return
+        """
+        if name in self._file.root.lattice:
+            F = self._file.root.lattice._v_leaves[name].attrs
+            lat = FileLattice(self, name, F.type, F.base_vect,
+                              F.size, F.origin)
+            return lat
+        else:
+            raise ValueError(
+                'Lattice \'{n}\` does not exist'.format(n=name))
+
     def delete_particle_container(self, name):
         """Delete particle container from file.
 
@@ -207,6 +270,21 @@ class H5CUDS(object):
         except tables.NoSuchNodeError:
             raise ValueError(
                 'Mesh \'{n}\` does not exist'.format(n=name))
+
+    def delete_lattice(self, name):
+        """Delete lattice from file.
+
+        Parameters
+        ----------
+        name : str
+            name of lattice to delete
+        """
+        try:
+            filelat = self._file.root.lattice._f_get_child(name)
+            filelat._f_remove(recursive=True)
+        except tables.NoSuchNodeError:
+            raise ValueError(
+                'Lattice \'{n}\` does not exist'.format(n=name))
 
     def iter_particle_containers(self, names=None):
         """Returns an iterator over a subset or all
@@ -245,3 +323,24 @@ class H5CUDS(object):
         else:
             for name in names:
                 yield self.get_mesh(name)
+
+    def iter_lattices(self, names=None):
+        """Returns an iterator over a subset or all
+        of the lattices.
+
+        Parameters
+        ----------
+        names : list of str
+            names of specific lattices to be iterated over.
+            If names is not given, then all lattices will
+            be iterated over.
+
+        """
+
+        if names is None:
+            for lattice in self._file.root.lattice._f_iter_nodes():
+                yield self.get_lattice(lattice.name)
+        else:
+            for name in names:
+                yield self.get_lattice(name)
+
