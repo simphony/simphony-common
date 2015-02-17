@@ -24,22 +24,21 @@ class LatticeNode:
         else:
             self.data = DataContainer(data)
 
-
-class Lattice(ABCLattice):
+class MetaLattice(ABCLattice):
     """
-    A Bravais lattice;
-    stores references to data containers (node related data).
+    A Bravais lattice metadata structure.
 
-    Parameters
-    ----------
-    name : str
-    type : str
+    Attributes:
+    -----------
+    name: string
+    type: string
         Bravais lattice type (should agree with the base_vect below).
-    base_vect : D x float
+    base_vect: D x float
         defines a Bravais lattice (an alternative for primitive vectors).
-    size : tuple of D x size
+    size: tuple of D x int
         number of lattice nodes (in the direction of each axis).
-    origin : D x float
+    origin: D x float
+        origin of lattice
 
     """
     def __init__(self, name, type, base_vect, size, origin):
@@ -48,7 +47,6 @@ class Lattice(ABCLattice):
         self._base_vect = np.array(base_vect, dtype=np.float)
         self._size = tuple(size)
         self._origin = np.array(origin, dtype=np.float)
-        self._dcs = np.empty(size, dtype=object)
 
     @property
     def type(self):
@@ -65,6 +63,40 @@ class Lattice(ABCLattice):
     @property
     def origin(self):
         return self._origin
+
+    def get_node(self, index):
+        pass
+
+    def update_node(self, lat_node):
+        pass
+
+    def iter_nodes(self, indices=None):
+        pass
+
+    def get_coordinate(self, index):
+        pass
+
+class Lattice(MetaLattice):
+    """
+    A Bravais lattice;
+    stores references to data containers (node related data).
+
+    Attributes:
+    -----------
+    name: string
+    type: string
+        Bravais lattice type (should agree with the base_vect below).
+    base_vect: D x float
+        defines a Bravais lattice (an alternative for primitive vectors).
+    size: tuple of D x int
+        number of lattice nodes (in the direction of each axis).
+    origin: D x float
+        origin of lattice
+
+    """
+    def __init__(self, name, type, base_vect, size, origin):
+        super(Lattice, self).__init__(name, type, base_vect, size, origin)
+        self._dcs = np.empty(size, dtype=object)
 
     def get_node(self, index):
         """Get a copy of the node corresponding to the given index.
