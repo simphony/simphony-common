@@ -32,7 +32,7 @@ class TestFileLattice(unittest.TestCase):
         self.temp_dir = tempfile.mkdtemp()
 
         self.filename = os.path.join(self.temp_dir, 'test_file.cuds')
-        self.file = H5CUDS.open(self.filename,mode='w')
+        self.file = H5CUDS.open(self.filename, mode='w')
 
         self.lattice = Lattice('test_lattice', 'cubic', (1.0, 1.0, 1.0),
                                (4, 5, 6), (0.0, 0.0, 0.0))
@@ -75,7 +75,7 @@ class TestFileLattice(unittest.TestCase):
                               numpy.array((1.0, 1.0, 1.0)))
         self.assertItemsEqual(self.mlattice.size, (4, 5, 6))
         self.assertItemsEqual(self.mlattice.origin,
-                         numpy.array((0.0, 0.0, 0.0)))
+                              numpy.array((0.0, 0.0, 0.0)))
 
         self.file.delete_lattice('empty_lattice')
 
@@ -87,10 +87,10 @@ class TestFileLattice(unittest.TestCase):
         self.assertEqual(self.filelattice.name, 'test_lattice')
         self.assertEqual(self.filelattice.type, 'cubic')
         self.assertItemsEqual(self.filelattice.base_vect,
-                         numpy.array((1.0, 1.0, 1.0)))
+                              numpy.array((1.0, 1.0, 1.0)))
         self.assertItemsEqual(self.filelattice.size, (4, 5, 6))
         self.assertItemsEqual(self.filelattice.origin,
-                         numpy.array((0.0, 0.0, 0.0)))
+                              numpy.array((0.0, 0.0, 0.0)))
 
     def test_file_lattice_constructed_from_table_existing_in_file(self):
         """ Checks that FileLattice constructed from a known table already
@@ -103,10 +103,10 @@ class TestFileLattice(unittest.TestCase):
         self.assertEqual(self.filelattice.name, 'test_lattice')
         self.assertEqual(self.filelattice.type, 'cubic')
         self.assertItemsEqual(self.filelattice.base_vect,
-                         numpy.array((1.0, 1.0, 1.0)))
+                              numpy.array((1.0, 1.0, 1.0)))
         self.assertItemsEqual(self.filelattice.size, (4, 5, 6))
         self.assertItemsEqual(self.filelattice.origin,
-                         numpy.array((0.0, 0.0, 0.0)))
+                              numpy.array((0.0, 0.0, 0.0)))
 
     def test_get_node(self):
         """ Check that a LatticeNode can be retrieved correctly
@@ -132,11 +132,10 @@ class TestFileLattice(unittest.TestCase):
 
         fl_nodes = self.filelattice.iter_nodes()
 
-
         for M in fl_nodes:
             N = self.lattice.get_node(M.index)
             self.assertEqual(N.index, M.index)
-            self.assertItemsEqual(N.data,M.data)
+            self.assertItemsEqual(N.data, M.data)
 
     def test_node_iterator_subset(self):
         """ Checks the node iterator on a subset of nodes
@@ -148,7 +147,7 @@ class TestFileLattice(unittest.TestCase):
         for M in fl_nodes:
             N = self.lattice.get_node(M.index)
             self.assertEqual(N.index, M.index)
-            self.assertItemsEqual(N.data,M.data)
+            self.assertItemsEqual(N.data, M.data)
 
     def test_update_node(self):
         """ Check that a node can be updated correctly
