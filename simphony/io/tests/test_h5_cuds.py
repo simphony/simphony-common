@@ -6,9 +6,21 @@ import uuid
 
 from simphony.cuds.particles import Particle, ParticleContainer
 from simphony.cuds.mesh import Point, Mesh
+from simphony.cuds.lattice import Lattice
 from simphony.io.h5_cuds import H5CUDS
 from simphony.io.file_particle_container import FileParticleContainer
 from simphony.io.file_mesh import FileMesh
+
+
+class CustomRecord(tables.IsDescription):
+
+    class data(tables.IsDescription):
+
+        material_id = tables.Int32Col(pos=0)
+        velocity = tables.Float64Col(pos=1, shape=3)
+        density = tables.Float64Col(pos=2)
+
+    mask = tables.BoolCol(pos=1, shape=(3,))
 
 
 class TestH5CUDS(unittest.TestCase):
@@ -337,6 +349,44 @@ class TestH5CUDS(unittest.TestCase):
         # and we should be able to use the no-longer used
         # "foo" name when adding another mesh
         m = self.file_a.add_mesh(Mesh(name="foo"))
+
+    def test_add_get_delete_lattice(self):
+        lat = Lattice('test_lattice', 'cubic', (1.0, 1.0, 1.0),
+                      (2, 3, 4), (0.0, 0.0, 0.0))
+        self.file_a.add_lattice(lat)
+        lat2 = self.file_a.get_lattice('test_lattice')
+
+        self.assertEqual(lat2.name,'test_lattice')
+
+        for N in lat2.iter_nodes():
+            self.assertItemsEqual(N.data,lat.get_node(N.index).data)
+
+
+
+        self.file_a.delete_lattice('test_lattice')
+        numlat = 0
+        for N in self.file_a.iter_lattices():
+            numlat += 1
+        self.assertEqual(numlat,0)
+
+    def test_add_get_delete_lattice_with_custom_record(self):
+        lat3 = Lattice('test_lattice2', 'cubic', (1.0, 1.0, 1.0),
+                      (2, 3, 4), (0.0, 0.0, 0.0))
+        self.file_a.add_lattice(lat3,CustomRecord)
+        lat4 = self.file_a.get_lattice('test_lattice2')
+
+        for N in lat4.iter_nodes():
+            self.assertItemsEqual(N.data,lat3.get_node(N.index).data)
+
+        self.file_a.delete_lattice('test_lattice2')
+        numlat = 0
+        for N in self.file_a.iter_lattices():
+            numlat += 1
+        self.assertEqual(numlat,0)
+
+    def test_iter_lattices(self):
+        for lat in self.file_a.iter_lattices():
+            self.assertTrue(lat.name in ['test_lattice','test_lattice2'])
 
 
 if __name__ == '__main__':
