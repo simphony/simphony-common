@@ -25,8 +25,10 @@ class LatticeNode:
 
 
 class MetaLattice(ABCLattice):
-    """
-    A Bravais lattice metadata structure.
+    """ A Bravais lattice metadata structure.
+
+    Can be instantiated. Initializes lattice attributes, but not
+    DataContainers.
 
     Attributes:
     -----------
@@ -80,9 +82,9 @@ class MetaLattice(ABCLattice):
 
 
 class Lattice(MetaLattice):
-    """
-    A Bravais lattice;
-    stores references to data containers (node related data).
+    """ A Bravais lattice
+
+    Stores references to data containers (node related data).
 
     Attributes:
     -----------
