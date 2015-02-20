@@ -182,13 +182,13 @@ class H5CUDS(object):
                               lattice.origin, record)
 
         # copy the contents of the lattice to the file
-        if isinstance(lattice,Lattice):
+        if isinstance(lattice, Lattice):
             if record is None:
                 for node in lattice.iter_nodes():
                     filelat.update_node(node)
             else:
                 keywords = record.columns['data']._v_names
-                ckeys = list({eval('CUBA.'+k.upper()) for k in keywords})
+                ckeys = list({eval(CUBA.__name__+k.upper()) for k in keywords})
                 for node in lattice.iter_nodes():
                     filelat.update_node(node, ckeys)
 
@@ -364,4 +364,3 @@ class H5CUDS(object):
         else:
             for name in names:
                 yield self.get_lattice(name)
-

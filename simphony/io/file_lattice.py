@@ -88,7 +88,7 @@ class FileLattice(MetaLattice):
         for column in xrange(self._table._table.description.mask.shape[0]):
             if self._table._table[n][0][column]:
                 data = self._table._table.description.data
-                key = eval('CUBA.'+data._v_names[colnum].upper())
+                key = eval(CUBA.__name__+data._v_names[colnum].upper())
                 dcs[key] = self._table[n][key]
             colnum += 1
         return LatticeNode(index, dcs)
@@ -109,11 +109,11 @@ class FileLattice(MetaLattice):
         colnms = self._table._table.description.data._v_names
         if keywords is None:
             # Update all table columns that are defined for node
-            ckeys = list({eval('CUBA.'+k.upper()) for k in colnms} &
+            ckeys = list({eval(CUBA.__name__+k.upper()) for k in colnms} &
                          set(node.data.keys()))
         else:
             # Add only CUBA-keys that are listed in keywords and in Cudsfile
-            ckeys = list({eval('CUBA.'+k.upper()) for k in colnms} &
+            ckeys = list({eval(CUBA.__name__+k.upper()) for k in colnms} &
                          set(keywords) & set(node.data.keys()))
         self._table[n] = DataContainer({k: node.data[k] for k in ckeys})
 
