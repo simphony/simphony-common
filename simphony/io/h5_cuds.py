@@ -172,7 +172,8 @@ class H5CUDS(object):
                     filelat.update_node(node)
             else:
                 keywords = record.columns['data']._v_names
-                ckeys = list({eval(CUBA.__name__+'.'+k.upper()) for k in keywords})
+                ckeys = list({eval(CUBA.__name__+'.'+k.upper())
+                             for k in keywords})
                 for node in lattice.iter_nodes():
                     filelat.update_node(node, ckeys)
 
