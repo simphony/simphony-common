@@ -14,7 +14,6 @@ class LatticeNode:
         Node index coordinate
     data : DataContainer
 
-
     """
     def __init__(self, index, data=None):
         self.index = tuple(index)
@@ -24,6 +23,7 @@ class LatticeNode:
         else:
             self.data = DataContainer(data)
 
+
 class MetaLattice(ABCLattice):
     """
     A Bravais lattice metadata structure.
@@ -31,6 +31,7 @@ class MetaLattice(ABCLattice):
     Attributes:
     -----------
     name: string
+        name of the lattice
     type: string
         Bravais lattice type (should agree with the base_vect below).
     base_vect: D x float
@@ -41,6 +42,7 @@ class MetaLattice(ABCLattice):
         origin of lattice
 
     """
+
     def __init__(self, name, type, base_vect, size, origin):
         self.name = name
         self._type = type
@@ -76,6 +78,7 @@ class MetaLattice(ABCLattice):
     def get_coordinate(self, index):
         pass
 
+
 class Lattice(MetaLattice):
     """
     A Bravais lattice;
@@ -84,6 +87,7 @@ class Lattice(MetaLattice):
     Attributes:
     -----------
     name: string
+        name of the lattice
     type: string
         Bravais lattice type (should agree with the base_vect below).
     base_vect: D x float
@@ -94,6 +98,7 @@ class Lattice(MetaLattice):
         origin of lattice
 
     """
+
     def __init__(self, name, type, base_vect, size, origin):
         super(Lattice, self).__init__(name, type, base_vect, size, origin)
         self._dcs = np.empty(size, dtype=object)
