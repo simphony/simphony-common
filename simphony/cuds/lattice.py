@@ -24,23 +24,22 @@ class LatticeNode:
             self.data = DataContainer(data)
 
 
-class MetaLattice(ABCLattice):
-    """ A Bravais lattice metadata structure.
+class Lattice(ABCLattice):
+    """A Bravais lattice
 
-    Can be instantiated. Initializes lattice attributes, but not
-    DataContainers.
+    Stores references to data containers (node related data).
 
     Attributes:
     -----------
-    name: string
+    name : string
         name of the lattice
-    type: string
+    type : string
         Bravais lattice type (should agree with the base_vect below).
-    base_vect: D x float
+    base_vect : D x float
         defines a Bravais lattice (an alternative for primitive vectors).
-    size: tuple of D x int
+    size : tuple of D x int
         number of lattice nodes (in the direction of each axis).
-    origin: D x float
+    origin : D x float
         origin of lattice
 
     """
@@ -51,58 +50,6 @@ class MetaLattice(ABCLattice):
         self._base_vect = np.array(base_vect, dtype=np.float)
         self._size = tuple(size)
         self._origin = np.array(origin, dtype=np.float)
-
-    @property
-    def type(self):
-        return self._type
-
-    @property
-    def base_vect(self):
-        return self._base_vect
-
-    @property
-    def size(self):
-        return self._size
-
-    @property
-    def origin(self):
-        return self._origin
-
-    def get_node(self, index):
-        pass
-
-    def update_node(self, lat_node):
-        pass
-
-    def iter_nodes(self, indices=None):
-        pass
-
-    def get_coordinate(self, index):
-        pass
-
-
-class Lattice(MetaLattice):
-    """ A Bravais lattice
-
-    Stores references to data containers (node related data).
-
-    Attributes:
-    -----------
-    name: string
-        name of the lattice
-    type: string
-        Bravais lattice type (should agree with the base_vect below).
-    base_vect: D x float
-        defines a Bravais lattice (an alternative for primitive vectors).
-    size: tuple of D x int
-        number of lattice nodes (in the direction of each axis).
-    origin: D x float
-        origin of lattice
-
-    """
-
-    def __init__(self, name, type, base_vect, size, origin):
-        super(Lattice, self).__init__(name, type, base_vect, size, origin)
         self._dcs = np.empty(size, dtype=object)
 
     def get_node(self, index):
@@ -110,7 +57,7 @@ class Lattice(MetaLattice):
 
         Parameters
         ----------
-        index: tuple of D x int (node index coordinate)
+        index : tuple of D x int (node index coordinate)
 
         Returns
         -------
@@ -125,7 +72,7 @@ class Lattice(MetaLattice):
 
         Parameters
         ----------
-        lat_node: reference to a LatticeNode object
+        lat_node : reference to a LatticeNode object
             data copied from the given node
 
         """
@@ -137,7 +84,7 @@ class Lattice(MetaLattice):
 
         Parameters
         ----------
-        indices: iterable set of D x int, optional
+        indices : iterable set of D x int, optional
             node index coordinates
 
         Returns
@@ -166,18 +113,34 @@ class Lattice(MetaLattice):
         """
         return self.origin + self.base_vect*np.array(index)
 
+    @property
+    def type(self):
+        return self._type
+
+    @property
+    def base_vect(self):
+        return self._base_vect
+
+    @property
+    def size(self):
+        return self._size
+
+    @property
+    def origin(self):
+        return self._origin
+
 
 def make_hexagonal_lattice(name, h, size, origin=(0, 0)):
     """Create and return a 2D hexagonal lattice.
 
     Parameters
     ----------
-    name: str
-    h: float
+    name : str
+    h : float
         lattice spacing.
-    size: 2 x int
+    size : 2 x int
         number of lattice nodes (in each axis direction).
-    origin: 2 x float (default value = (0,0))
+    origin : 2 x float (default value = (0,0))
         lattice origin.
 
     Returns
@@ -194,12 +157,12 @@ def make_square_lattice(name, h, size, origin=(0, 0)):
 
     Parameters
     ----------
-    name: str
-    h: float
+    name : str
+    h : float
         lattice spacing.
-    size: 2 x int
+    size : 2 x int
         number of lattice nodes (in each axis direction).
-    origin: 2 x float (default value = (0,0))
+    origin : 2 x float (default value = (0,0))
         lattice origin.
 
     Returns

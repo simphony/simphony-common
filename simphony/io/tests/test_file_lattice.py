@@ -6,8 +6,8 @@ import tables
 import numpy
 
 from simphony.cuds.lattice import Lattice
-from simphony.cuds.lattice import MetaLattice
 from simphony.cuds.lattice import LatticeNode
+from simphony.io.file_lattice import FileLattice
 
 from simphony.core.cuba import CUBA
 
@@ -52,32 +52,17 @@ class TestFileLattice(unittest.TestCase):
                                      CUBA.VELOCITY: [0.0, 0.0, 1.0]})
                     self.lattice.update_node(N)
 
-        self.filelattice = self.file.add_lattice(self.lattice,
-                                                 CustomRecord)
+        lat = self.lattice
+        self.filelattice = FileLattice(self.file._file, lat.name, lat.type,
+                                       lat.base_vect, lat.size, lat.origin,
+                                       CustomRecord)
+        for N in lat.iter_nodes():
+            self.filelattice.update_node(N)
 
     def tearDown(self):
         if os.path.exists(self.filename):
             self.file.close()
         shutil.rmtree(self.temp_dir)
-
-    def test_file_lattice_constructed_from_MetaLattice(self):
-        """ Checks that FileLattice constructed from MetaLattice with
-        default column description (NoUidRecord) has correct attributes
-
-        """
-        self.mlattice = self.file.add_lattice(
-            MetaLattice('empty_lattice', 'cubic', (1.0, 1.0, 1.0),
-                        (4, 5, 6), (0.0, 0.0, 0.0)))
-
-        self.assertEqual(self.mlattice.name, 'empty_lattice')
-        self.assertEqual(self.mlattice.type, 'cubic')
-        self.assertItemsEqual(self.mlattice.base_vect,
-                              numpy.array((1.0, 1.0, 1.0)))
-        self.assertItemsEqual(self.mlattice.size, (4, 5, 6))
-        self.assertItemsEqual(self.mlattice.origin,
-                              numpy.array((0.0, 0.0, 0.0)))
-
-        self.file.delete_lattice('empty_lattice')
 
     def test_file_lattice_constructed_from_Lattice(self):
         """ Checks that FileLattice constructed from Lattice with a
@@ -112,7 +97,6 @@ class TestFileLattice(unittest.TestCase):
         """ Check that a LatticeNode can be retrieved correctly
 
         """
-
         N = self.filelattice.get_node((3, 3, 3))
 
         self.assertTrue(isinstance(N, LatticeNode))
@@ -129,7 +113,6 @@ class TestFileLattice(unittest.TestCase):
         without arguments
 
         """
-
         fl_nodes = self.filelattice.iter_nodes()
 
         for M in fl_nodes:
@@ -170,7 +153,7 @@ class TestFileLattice(unittest.TestCase):
             else:
                 self.assertEqual(N.data[key], value)
 
-    def test_update_node_from_list_of_keywords(self):
+    def test_update_node_with_extra_keywords(self):
         """ Check that a node can be updated correctly when a list of CUBA-
         keywords is given
 
@@ -181,8 +164,7 @@ class TestFileLattice(unittest.TestCase):
                          CUBA.VELOCITY: (0.0, 0.0, 100.0),
                          CUBA.DISTRIBUTION: (1.0, 1.1, 1.2, 1.3, 1.4)})
 
-        self.filelattice.update_node(N, [CUBA.MATERIAL_ID,
-                                         CUBA.VELOCITY])
+        self.filelattice.update_node(N)
 
         M = self.filelattice.get_node((2, 3, 4))
 

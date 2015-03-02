@@ -1,5 +1,4 @@
-from simphony.core.cuba import CUBA
-from simphony.cuds.lattice import MetaLattice
+from simphony.cuds.lattice import ABCLattice
 from simphony.cuds.lattice import LatticeNode
 from simphony.io.indexed_data_container_table import IndexedDataContainerTable
 from simphony.io.data_container_description import NoUIDRecord
@@ -8,13 +7,13 @@ from simphony.core.data_container import DataContainer
 import numpy as np
 
 
-class FileLattice(MetaLattice):
+class FileLattice(ABCLattice):
     """
     FileLattice object to use in file lattices.
 
     Attributes
     ----------
-    file : CudsFile
+    file : PyTables file
         reference to PyTables file where the lattice is or will be located
     name : str
         name of the lattice
@@ -29,7 +28,7 @@ class FileLattice(MetaLattice):
     record : tables.IsDescription
         A class that describes column types for PyTables table.
 
-    Returns
+    Returns:
     ----------
     FileLattice
         The lattice newly added to the file or existing in the file.
@@ -37,11 +36,13 @@ class FileLattice(MetaLattice):
     """
     def __init__(self, file, name, type, base_vect, size, origin,
                  record=None):
-        # Construct a default FileLattice
-        super(FileLattice, self).__init__(
-            name, type, base_vect, size, origin)
-        self._file = file._file
-        self._group = file._file.root.lattice
+        self.name = name
+        self._type = type
+        self._base_vect = np.array(base_vect, dtype=np.float)
+        self._size = tuple(size)
+        self._origin = np.array(origin, dtype=np.float)
+        self._file = file
+        self._group = file.root.lattice
         self._record = record
 
         # If Lattice not in file, create a lattice
@@ -75,54 +76,34 @@ class FileLattice(MetaLattice):
 
         Parameters:
         -----------
-        index: tuple of D x int (node index coordinate)
+        index : tuple of D x int (node index coordinate)
 
         Returns:
         -----------
         A reference to a LatticeNode object
 
         """
-        n = self._get_row_number(index)
-        dcs = {}
-        colnum = 0
-        for column in xrange(self._table._table.description.mask.shape[0]):
-            if self._table._table[n][0][column]:
-                data = self._table._table.description.data
-                key = eval(CUBA.__name__+'.'+data._v_names[colnum].upper())
-                dcs[key] = self._table[n][key]
-            colnum += 1
-        return LatticeNode(index, dcs)
+        n = np.ravel_multi_index(index, self._size)
+        return LatticeNode(index, self._table[n])
 
-    def update_node(self, node, keywords=None):
+    def update_node(self, node):
         """ Updates FileLattice data for a LatticeNode
 
         Parameters:
             node : LatticeNode
                 reference to LatticeNode object
-            keywords : list, optional
-                List of CUBA-keywords that are updated. If empty list
-                then all DC's are from the node
 
         """
         # Find correct row for node
-        n = self._get_row_number(node.index)
-        colnms = self._table._table.description.data._v_names
-        if keywords is None:
-            # Update all table columns that are defined for node
-            ckeys = list({eval(CUBA.__name__+'.'+k.upper()) for k in colnms} &
-                         set(node.data.keys()))
-        else:
-            # Add only CUBA-keys that are listed in keywords and in Cudsfile
-            ckeys = list({eval(CUBA.__name__+'.'+k.upper()) for k in colnms} &
-                         set(keywords) & set(node.data.keys()))
-        self._table[n] = DataContainer({k: node.data[k] for k in ckeys})
+        n = np.ravel_multi_index(node.index, self._size)
+        self._table[n] = node.data
 
     def iter_nodes(self, indices=None):
         """Get an iterator over the LatticeNodes described by the ids.
 
         Parameters:
         -----------
-        indices: iterable set of D x int, optional
+        indices : iterable set of D x int, optional
             node index coordinates
 
         Returns:
@@ -131,9 +112,9 @@ class FileLattice(MetaLattice):
 
         """
         if indices is None:
-            for row in np.ndenumerate(self._table):
-                index = self._get_index(row[0])
-                yield self.get_node(index)
+            for row_number, data in enumerate(self._table):
+                index = np.unravel_index(row_number, self._size)
+                yield LatticeNode(index, data)
         else:
             for index in indices:
                 yield self.get_node(index)
@@ -143,7 +124,7 @@ class FileLattice(MetaLattice):
 
         Parameters:
         -----------
-        index: D x int (node index coordinate)
+        index : D x int (node index coordinate)
 
         Returns:
         -----------
@@ -152,43 +133,18 @@ class FileLattice(MetaLattice):
         """
         return self._origin + self._base_vect*np.array(index)
 
-    def _get_index(self, n):
-        """ Return ND index of row n, where N is the dimension of the lattice
-        Parameters:
-            n : int
-                Row number
-        Returns:
-            I : tuple of int16
-                tuple of D x int16 corresponding to row n index
+    @property
+    def type(self):
+        return self._type
 
-        """
-        S = self._size
-        Q = np.zeros(len(S), np.int64)
-        I = np.zeros(len(S), np.int16)
+    @property
+    def base_vect(self):
+        return self._base_vect
 
-        Q[len(S) - 1] = 1
-        for i in range(-len(S) + 2, 1):
-            Q[-i] = Q[-i + 1] * S[-i + 1]
+    @property
+    def size(self):
+        return self._size
 
-        I[0] = int(n / Q[0])
-        for i in range(1, len(S)):
-            I[i] = int((n - np.dot(I, Q)) / Q[i])
-        return tuple(I)
-
-    def _get_row_number(self, index):
-        """ Get row number from table for node with indices 'index'
-        Parameters:
-            index : tuple of D x int
-                Index of the LatticeNode
-        Returns:
-            n : int
-                Row number
-
-        """
-        if len(self._size) == 3:
-            n = np.dot(index, [self._size[1] * self._size[2],
-                               self._size[2], 1])
-            return n
-        else:
-            n = np.dot(index, [self._size[1], 1])
-            return n
+    @property
+    def origin(self):
+        return self._origin
