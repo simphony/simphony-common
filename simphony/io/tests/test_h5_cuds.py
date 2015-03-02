@@ -13,17 +13,6 @@ from simphony.io.file_mesh import FileMesh
 from simphony.io.h5_particles import H5Particles
 
 
-class CustomRecord(tables.IsDescription):
-
-    class data(tables.IsDescription):
-
-        material_id = tables.Int32Col(pos=0)
-        velocity = tables.Float64Col(pos=1, shape=3)
-        density = tables.Float64Col(pos=2)
-
-    mask = tables.BoolCol(pos=1, shape=(3,))
-
-
 class TestH5CUDS(unittest.TestCase):
 
     def setUp(self):
@@ -375,22 +364,10 @@ class TestH5CUDS(unittest.TestCase):
             numlat += 1
         self.assertEqual(numlat, 0)
 
-    def test_add_get_delete_lattice_with_custom_record(self):
-        lat3 = Lattice('test_lattice2', 'cubic', (1.0, 1.0, 1.0),
-                       (2, 3, 4), (0.0, 0.0, 0.0))
-        self.file_a.add_lattice(lat3, CustomRecord)
-        lat4 = self.file_a.get_lattice('test_lattice2')
-
-        for N in lat4.iter_nodes():
-            self.assertItemsEqual(N.data, lat3.get_node(N.index).data)
-
-        self.file_a.delete_lattice('test_lattice2')
-        numlat = 0
-        for N in self.file_a.iter_lattices():
-            numlat += 1
-        self.assertEqual(numlat, 0)
-
     def test_iter_lattices(self):
+        lat2 = Lattice('test_lattice2', 'cubic', (1.0, 1.0, 1.0),
+                       (3, 3, 3), (0.0, 0.0, 0.0))
+        self.file_a.add_lattice(lat2)
         for lat in self.file_a.iter_lattices():
             self.assertTrue(lat.name in ['test_lattice', 'test_lattice2'])
 

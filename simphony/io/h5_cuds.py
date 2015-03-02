@@ -3,8 +3,6 @@ import tables
 from simphony.io.h5_particles import H5Particles
 from simphony.io.file_mesh import FileMesh
 from simphony.io.file_lattice import FileLattice
-from simphony.cuds.lattice import Lattice
-from simphony.core.cuba import CUBA
 
 
 class H5CUDS(object):
@@ -139,45 +137,34 @@ class H5CUDS(object):
         self._handle.flush()
         return m
 
-    def add_lattice(self, lattice, record=None):
+    def add_lattice(self, lattice):
         """Add lattice to the file.
 
         Parameters
         ----------
-        lattice : Lattice or MetaLattice
-            lattice to be added or in the case of MetaLattice, a new
-            FileLattice is created.
-        record : tables.IsDescription, optional
-            CUBA-datatypes to be copied from lattice to FileLattice.
-            If 'None' then copy everything to a NoUIDRecord-table.
+        lattice : Lattice
+            lattice to be added
 
         Returns
         ----------
         FileLattice
-            The lattice newly added to the file.  See
-            get_lattice for more information.
+            The lattice newly added to the file.
 
         """
         if lattice.name in self._file.root.lattice:
             raise ValueError(
                 'Lattice \'{n}\` already exists'.format(n=lattice.name))
-        filelat = FileLattice(self, lattice.name, lattice.type,
+
+        # Create a FileLattice with all CUBA-keys defined
+        filelat = FileLattice(self._file, lattice.name, lattice.type,
                               lattice.base_vect, lattice.size,
-                              lattice.origin, record)
+                              lattice.origin)
 
-        # copy the contents of the lattice to the file
-        if isinstance(lattice, Lattice):
-            if record is None:
-                for node in lattice.iter_nodes():
-                    filelat.update_node(node)
-            else:
-                keywords = record.columns['data']._v_names
-                ckeys = list({eval(CUBA.__name__+'.'+k.upper())
-                             for k in keywords})
-                for node in lattice.iter_nodes():
-                    filelat.update_node(node, ckeys)
+        # Copy the contents of the lattice to the file
+        for node in lattice.iter_nodes():
+            filelat.update_node(node)
 
-            self._file.flush()
+        self._file.flush()
         return filelat
 
     def get_particle_container(self, name):
@@ -236,7 +223,7 @@ class H5CUDS(object):
         """
         if name in self._file.root.lattice:
             F = self._file.root.lattice._v_leaves[name].attrs
-            lat = FileLattice(self, name, F.type, F.base_vect,
+            lat = FileLattice(self._file, name, F.type, F.base_vect,
                               F.size, F.origin)
             return lat
         else:
