@@ -53,7 +53,7 @@ class TestFileLattice(unittest.TestCase):
                     self.lattice.update_node(N)
 
         lat = self.lattice
-        self.filelattice = FileLattice(self.file._file, lat.name, lat.type,
+        self.filelattice = FileLattice(self.file._handle, lat.name, lat.type,
                                        lat.base_vect, lat.size, lat.origin,
                                        CustomRecord)
         for N in lat.iter_nodes():

@@ -151,12 +151,12 @@ class H5CUDS(object):
             The lattice newly added to the file.
 
         """
-        if lattice.name in self._file.root.lattice:
+        if lattice.name in self._handle.root.lattice:
             raise ValueError(
                 'Lattice \'{n}\` already exists'.format(n=lattice.name))
 
         # Create a FileLattice with all CUBA-keys defined
-        filelat = FileLattice(self._file, lattice.name, lattice.type,
+        filelat = FileLattice(self._handle, lattice.name, lattice.type,
                               lattice.base_vect, lattice.size,
                               lattice.origin)
 
@@ -164,7 +164,7 @@ class H5CUDS(object):
         for node in lattice.iter_nodes():
             filelat.update_node(node)
 
-        self._file.flush()
+        self._handle.flush()
         return filelat
 
     def get_particle_container(self, name):
@@ -221,9 +221,9 @@ class H5CUDS(object):
         name : str
             name of lattice to return
         """
-        if name in self._file.root.lattice:
-            F = self._file.root.lattice._v_leaves[name].attrs
-            lat = FileLattice(self._file, name, F.type, F.base_vect,
+        if name in self._handle.root.lattice:
+            F = self._handle.root.lattice._v_leaves[name].attrs
+            lat = FileLattice(self._handle, name, F.type, F.base_vect,
                               F.size, F.origin)
             return lat
         else:
@@ -270,7 +270,7 @@ class H5CUDS(object):
             name of lattice to delete
         """
         try:
-            filelat = self._file.root.lattice._f_get_child(name)
+            filelat = self._handle.root.lattice._f_get_child(name)
             filelat._f_remove(recursive=True)
         except tables.NoSuchNodeError:
             raise ValueError(
@@ -328,7 +328,7 @@ class H5CUDS(object):
         """
 
         if names is None:
-            for lattice in self._file.root.lattice._f_iter_nodes():
+            for lattice in self._handle.root.lattice._f_iter_nodes():
                 yield self.get_lattice(lattice.name)
         else:
             for name in names:
