@@ -165,6 +165,7 @@ class H5CUDS(object):
             filelat.update_node(node)
 
         self._handle.flush()
+
         return filelat
 
     def get_particle_container(self, name):
