@@ -1,3 +1,4 @@
+import unittest
 import tempfile
 import shutil
 import os
@@ -7,7 +8,13 @@ import abc
 from contextlib import closing, contextmanager
 from collections import OrderedDict
 
-import tables
+try:
+    import tables
+except ImportError:
+    PYTABLES_NOT_INSTALLED = True
+else:
+    PYTABLES_NOT_INSTALLED = False
+
 from numpy.testing import assert_equal
 
 from simphony.core.cuba import CUBA
@@ -16,6 +23,7 @@ from simphony.io.data_container_table import DataContainerTable
 from simphony.testing.utils import create_data_container, dummy_cuba_value
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class ABCDataContainerTableCheck(object):
 
     __metaclass__ = abc.ABCMeta

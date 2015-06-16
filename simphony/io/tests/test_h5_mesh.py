@@ -2,7 +2,13 @@ import os
 import tempfile
 import shutil
 import unittest
-import tables
+
+try:
+    import tables
+except ImportError:
+    PYTABLES_NOT_INSTALLED = True
+else:
+    PYTABLES_NOT_INSTALLED = False
 
 from simphony.testing.abc_check_mesh import (
     MeshPointOperationsCheck, MeshEdgeOperationsCheck,
@@ -12,6 +18,7 @@ from simphony.testing.abc_check_mesh import (
 from simphony.io.h5_mesh import H5Mesh
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshPointOperations(MeshPointOperationsCheck, unittest.TestCase):
 
     def setUp(self):
@@ -31,6 +38,7 @@ class TestH5MeshPointOperations(MeshPointOperationsCheck, unittest.TestCase):
         return H5Mesh(group, self.handle)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshEdgeOperations(MeshEdgeOperationsCheck, unittest.TestCase):
 
     def setUp(self):
@@ -50,6 +58,7 @@ class TestH5MeshEdgeOperations(MeshEdgeOperationsCheck, unittest.TestCase):
         return H5Mesh(group, self.handle)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshFaceOperations(MeshFaceOperationsCheck, unittest.TestCase):
 
     def setUp(self):
@@ -69,6 +78,7 @@ class TestH5MeshFaceOperations(MeshFaceOperationsCheck, unittest.TestCase):
         return H5Mesh(group, self.handle)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshCellOperations(MeshCellOperationsCheck, unittest.TestCase):
 
     def setUp(self):
@@ -88,6 +98,7 @@ class TestH5MeshCellOperations(MeshCellOperationsCheck, unittest.TestCase):
         return H5Mesh(group, self.handle)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshAttributes(MeshAttributesCheck, unittest.TestCase):
 
     def setUp(self):
@@ -107,6 +118,7 @@ class TestH5MeshAttributes(MeshAttributesCheck, unittest.TestCase):
         return H5Mesh(group, self.handle)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5MeshStoredLayout(unittest.TestCase):
 
     def setUp(self):
