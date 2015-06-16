@@ -1,15 +1,15 @@
 import unittest
 from contextlib import closing
 
-import tables
-
 from simphony.io.data_container_description import Record
 from simphony.io.data_container_table import DataContainerTable
 from simphony.io.tests.abc_data_container_table_check import (
     ABCDataContainerTableCheck)
 
+try:
+    import tables
 
-class CustomData(tables.IsDescription):
+    class CustomData(tables.IsDescription):
 
         name = tables.StringCol(pos=0, itemsize=20)
         direction = tables.Float64Col(pos=1, shape=3)
@@ -20,14 +20,19 @@ class CustomData(tables.IsDescription):
         rolling_friction = tables.Float64Col(pos=6)
         volume_fraction = tables.Float64Col(pos=7)
 
+    class CustomRecord(tables.IsDescription):
 
-class CustomRecord(tables.IsDescription):
+        index = tables.StringCol(itemsize=32, pos=0)
+        data = CustomData()
+        mask = tables.BoolCol(pos=1, shape=(8,))
 
-    index = tables.StringCol(itemsize=32, pos=0)
-    data = CustomData()
-    mask = tables.BoolCol(pos=1, shape=(8,))
+except ImportError:
+    PYTABLES_NOT_INSTALLED = True
+else:
+    PYTABLES_NOT_INSTALLED = False
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestDataContainerTable(
         ABCDataContainerTableCheck, unittest.TestCase):
 
@@ -49,6 +54,7 @@ class TestDataContainerTable(
                 data_column._v_colnames, expected_column_names)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestDataContainerTableWithCustomRecord(
         ABCDataContainerTableCheck, unittest.TestCase):
 

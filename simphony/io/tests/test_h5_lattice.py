@@ -2,7 +2,6 @@ import os
 import tempfile
 import shutil
 import unittest
-import tables
 
 from simphony.io.h5_lattice import H5Lattice
 from numpy.testing import assert_array_equal
@@ -10,18 +9,26 @@ from simphony.core.cuba import CUBA
 from simphony.testing.abc_check_lattice import ABCCheckLattice
 from simphony.core.data_container import DataContainer
 
+try:
+    import tables
 
-class CustomRecord(tables.IsDescription):
+    class CustomRecord(tables.IsDescription):
 
-    class data(tables.IsDescription):
+        class data(tables.IsDescription):
 
-        material_id = tables.Int32Col(pos=0)
-        velocity = tables.Float64Col(pos=1, shape=3)
-        density = tables.Float64Col(pos=2)
+            material_id = tables.Int32Col(pos=0)
+            velocity = tables.Float64Col(pos=1, shape=3)
+            density = tables.Float64Col(pos=2)
 
-    mask = tables.BoolCol(pos=1, shape=(3,))
+        mask = tables.BoolCol(pos=1, shape=(3,))
+
+except ImportError:
+    PYTABLES_NOT_INSTALLED = True
+else:
+    PYTABLES_NOT_INSTALLED = False
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5Lattice(ABCCheckLattice, unittest.TestCase):
     """ Basic testing of the H5Lattice.
     """
@@ -91,6 +98,7 @@ class TestH5Lattice(ABCCheckLattice, unittest.TestCase):
         self.assertIsNot(org_data, ret_data)
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestFileLatticeCustom(ABCCheckLattice, unittest.TestCase):
     """ Test H5Lattice using a custom record.
     """

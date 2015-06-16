@@ -7,18 +7,23 @@ import unittest
 from contextlib import closing, contextmanager
 from collections import OrderedDict
 
-import tables
-
 from simphony.io.h5_cuds_items import H5CUDSItems
 from simphony.core.data_container import DataContainer
 from simphony.core.cuba import CUBA
 from simphony.testing.utils import (
     create_data_container, compare_data_containers)
 
+try:
+    import tables
 
-class _DummyRecord(tables.IsDescription):
-    uid = tables.StringCol(32, pos=0)
-    value = tables.IntCol(pos=1)
+    class _DummyRecord(tables.IsDescription):
+        uid = tables.StringCol(32, pos=0)
+        value = tables.IntCol(pos=1)
+
+except ImportError:
+    PYTABLES_NOT_INSTALLED = True
+else:
+    PYTABLES_NOT_INSTALLED = False
 
 
 class _DummyItem(object):
@@ -29,6 +34,7 @@ class _DummyItem(object):
         self.value = -1 if value is None else value
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class _DummyH5CUDSItems(H5CUDSItems):
 
     def _populate(self, row, item):
@@ -40,6 +46,7 @@ class _DummyH5CUDSItems(H5CUDSItems):
         return _DummyItem(uid=uid, value=row['value'], data=self._data[uid])
 
 
+@unittest.skipIf(PYTABLES_NOT_INSTALLED, 'Pytables Library not installed')
 class TestH5CUDSItems(unittest.TestCase):
 
     def setUp(self):
