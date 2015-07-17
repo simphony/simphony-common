@@ -24,56 +24,47 @@ class H5Lattice(ABCLattice):
             for lattice and data are located
 
         """
-        if group._v_attrs.cuds_version != LATTICE_CUDS_VERSION:
+        ga = group._v_attrs
+        if ga.cuds_version != LATTICE_CUDS_VERSION:
             raise ValueError("Lattice file layout has an incompatible version")
 
         self._group = group
-        self._type = group.lattice.attrs.type
-        self._base_vect = group.lattice.attrs.base_vect
-        self._size = group.lattice.attrs.size
-        self._origin = group.lattice.attrs.origin
 
-        self._table = IndexedDataContainerTable(group, 'lattice')
-        self._data = IndexedDataContainerTable(group, 'data')
+        if hasattr(group,'lattice'):
+            super(H5Lattice, self).__init__(ga.size, ga.origin,
+                                            ga.a, ga.b, ga.c,
+                                            ga.alpha, ga.beta, ga.gamma)
 
-    @classmethod
-    def create_new(cls, group, type, base_vect, size, origin, record=None):
+            self._table = IndexedDataContainerTable(group, 'lattice')
+            self._data = IndexedDataContainerTable(group, 'data')
+
+            self._type = ga.type
+
+    def _create_new(self):
         """ Create a new lattice in H5CUDS file.
 
-        Parameters
-        ----------
-        group : HDF5 group in PyTables file
-            reference to a group (folder) in PyTables file where the tables
-            for lattice and data will be located
-        type : str
-            Bravais lattice type (should agree with the _base_vect below).
-        base_vect : float[3]
-            defines a Bravais lattice (an alternative for primitive vectors).
-        size : int[3]
-            number of lattice nodes (in the direction of each axis).
-        origin : float[3]
-            origin of lattice
-        record : tables.IsDescription
-            A class that describes column types for PyTables table.
-
         """
-        group._v_attrs.cuds_version = LATTICE_CUDS_VERSION
+        ga = self._group._v_attrs
+        ga.cuds_version = LATTICE_CUDS_VERSION
 
         # If record not specified use NoUIDRecord in table initialization
-        lattice = IndexedDataContainerTable(group, 'lattice',
-                                            record if record is not None
-                                            else NoUIDRecord, np.prod(size))
-        for i in xrange(np.prod(size)):
+        lattice = IndexedDataContainerTable(self._group, 'lattice',
+                                            NoUIDRecord, np.prod(self._size))
+
+        for i in xrange(np.prod(self._size)):
             lattice.append(DataContainer())
 
-        lattice._table.attrs.type = type
-        lattice._table.attrs.base_vect = base_vect
-        lattice._table.attrs.size = tuple(size)
-        lattice._table.attrs.origin = origin
+        ga.type = type
+        ga.a = self._a
+        ga.b = self._b
+        ga.c = self._c
+        ga.alpha = self._alpha
+        ga.beta = self._beta
+        ga.gamma = self._gamma
+        ga.size = self._size
+        ga.origin = self._origin
 
-        IndexedDataContainerTable(group, 'data', NoUIDRecord, 1)
-
-        return cls(group)
+        IndexedDataContainerTable(self._group, 'data', NoUIDRecord, 1)
 
     def get_node(self, index):
         """ Get a copy of the node corresponding to the given index.

@@ -24,34 +24,21 @@ class LatticeNode(object):
 
 
 class Lattice(ABCLattice):
-    """A Bravais lattice. Stores references to data
-    containers (node related data).
+    """A Bravais lattice base structure. Use
+    ABCLattice.create_xxx_3d methods to build a Lattice.
 
     Attributes
     ----------
     name : str
         name of the lattice
-    type : str
-        Bravais lattice type (should agree with the base_vect below).
-    base_vect : float[3]
-        defines a Bravais lattice
-        (an alternative for primitive vectors).
-    size : int[3]
-        number of lattice nodes in the direction of each axis.
-    origin : float[3]
-        origin of lattice
 
     """
 
-    def __init__(self, name, type, base_vect, size, origin):
+    def __init__(self, name):
         self.name = name
-        self._type = type
-        self._base_vect = np.array((base_vect[0], base_vect[1],
-                                    base_vect[2]), dtype=np.float)
-        self._size = size[0], size[1], size[2]
-        self._origin = np.array((origin[0], origin[1], origin[2]),
-                                dtype=np.float)
-        self._dcs = np.empty(size, dtype=object)
+
+    def _create_new(self):
+        self._dcs = np.empty(self._size, dtype=object)
         self._data = DataContainer()
 
     def get_node(self, index):
