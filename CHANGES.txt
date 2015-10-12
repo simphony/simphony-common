@@ -1,6 +1,14 @@
 SimPhoNy CHANGELOG
 ======================
 
+Release 0.2.1
+-------------
+
+* Added method to engine that returns list of available dataset names (#200)
+* Added use of appveyor to test on Windows (#188)
+* Update travis-ci setup to use the container-based runs (#186)
+* Fix test_add_multiple_particles_with_id so that it is restricted to only supported CUBA (#202)
+
 Release 0.2.0
 -------------
 
