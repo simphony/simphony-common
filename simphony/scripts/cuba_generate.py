@@ -84,16 +84,12 @@ def table(input, output):
         'uuid': 'String',
         'string': 'String',
         'double': 'Float64',
-        'integer': 'Int32',
-        'MaterialRelation': 'String'}
+        'integer': 'Int32'}
     position = 0
     for keyword in keywords:
         if keyword['name'] in CUBA_DATA_CONTAINER_EXCLUDE:
             continue
         if keyword['type'] == 'uuid':
-            template = "    {} = tables.{}Col(pos={}, itemsize={})\n"
-            shape = 32
-        elif keyword['type'] == 'MaterialRelation':
             template = "    {} = tables.{}Col(pos={}, itemsize={})\n"
             shape = 32
         elif keyword['type'] == 'string':
@@ -151,6 +147,7 @@ def keywords(input, output):
         'from collections import namedtuple\n',
         '\n',
         'import numpy\n',
+        'import uuid\n',
         '\n',
         '\n',
         'ATTRIBUTES = [\n'
@@ -160,11 +157,10 @@ def keywords(input, output):
         '\n',
         'KEYWORDS = {\n']
     data_types = {
-        'uuid': "'uuid'",
+        'uuid': 'uuid.UUID',
         'string': 'numpy.str',
         'double': 'numpy.float64',
-        'integer': 'numpy.int32',
-        'MaterialRelation': 'numpy.str'}
+        'integer': 'numpy.int32'}
     template = (
         "    '{key}': Keyword(\n"
         "        name='{name}',\n"
