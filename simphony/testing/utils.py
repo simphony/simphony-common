@@ -113,7 +113,7 @@ def compare_data_containers(data, reference, msg=None, testcase=None):
             verbose=False)
 
 
-def compare_material(material, reference, msg=None, testcase=None):
+def compare_materials(material, reference, msg=None, testcase=None):
     self = testcase
     self.assertEqual(material.uid, reference.uid)
     self.assertEqual(material.description, reference.description)

@@ -7,8 +7,9 @@ from simphony.cuds import ABCParticles, ABCMesh, ABCLattice
 from simphony.io.h5_particles import H5Particles
 from simphony.io.h5_mesh import H5Mesh
 from simphony.io.h5_lattice import H5Lattice
+from simphony.io.h5_materials import H5Materials
 
-H5_FILE_VERSION = 2
+H5_FILE_VERSION = 3
 
 
 class H5CUDS(object):
@@ -92,7 +93,7 @@ class H5CUDS(object):
                 raise ValueError("File version is incompatible")
         else:
             handle.root._v_attrs.cuds_version = H5_FILE_VERSION
-            for group in ('particle', 'lattice', 'mesh'):
+            for group in ('particle', 'lattice', 'mesh', 'materials'):
                 if "/" + group not in handle:
                     handle.create_group('/', group, group)
         return cls(handle)
@@ -234,6 +235,44 @@ class H5CUDS(object):
                         'Container \'{n}\` does not exist'.format(n=name))
         for i in iter_list:
             yield i
+
+    def add_materials(self, materials):
+        """ Store material data from materials container to the file
+
+        Parameters
+        ----------
+        materials : Materials
+            Material container class
+
+        Raises
+        ------
+        ValueError:
+            If a material with the same uid already exists
+
+        """
+        # Uses /root/materials (group) to store materials
+        # until the SD component is fully implemented
+        h5_materials = H5Materials(self._root.materials)
+        for material in materials.iter_materials():
+            h5_materials.add_material(material)
+
+    def get_materials(self):
+        """ Get material container from file
+
+        Returns
+        -------
+        H5Materials
+            A proxy of the materials container stored in the file
+
+        """
+        return H5Materials(self._root.materials)
+
+    def remove_materials(self):
+        """ Remove all materials from file
+
+        """
+        node = self._root.materials._f_get_child('materials')
+        node._f_remove(recursive=True)
 
     def _get_child_names(self, node):
         return [n._v_name for n in node._f_iter_nodes()]
