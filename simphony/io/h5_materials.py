@@ -173,12 +173,17 @@ class H5Materials(object):
         ------
         ValueError:
             If material does not exist in the file
+            If material description string is too long, default 256
 
         """
         uid = material.uid
         table = self._materials._table
         for row in table.where(
                 'index == value', condvars={'value': uid.hex}):
+            if len(material.description) > DESCRIPTION_STRING_SIZE:
+                raise ValueError(
+                    'Material description too long >{size}'.format(
+                        size=DESCRIPTION_STRING_SIZE))
             row['description'] = material.description
             self._materials._populate(row, material.data)
             row.update()
