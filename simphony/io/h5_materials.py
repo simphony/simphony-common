@@ -4,14 +4,17 @@ import uuid
 from simphony.cuds.material import Material
 from simphony.core.data_container import DataContainer
 from simphony.io.data_container_table import DataContainerTable
-from simphony.io.data_container_description import Record
+from simphony.io.data_container_description import Data
 from simphony.io.data_conversion import convert_from_file_type
 
 MATERIALS_VERSION = 1
 DESCRIPTION_STRING_SIZE = 256
 
 
-class _MaterialDescription(Record):
+class _MaterialDescription(tables.IsDescription):
+    index = tables.StringCol(itemsize=32, pos=0)
+    data = Data()
+    mask = tables.BoolCol(pos=1, shape=(67,))
     description = tables.StringCol(itemsize=DESCRIPTION_STRING_SIZE)
 
 
