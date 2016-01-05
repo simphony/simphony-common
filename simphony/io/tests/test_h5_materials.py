@@ -70,6 +70,17 @@ class TestH5MaterialsAddGetMaterial(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.container.add_material(material)
 
+    def test_add_material_too_long_description(self):
+        # get supported description size
+        table = self.container._materials._table
+        supported_size = table.description.description.size
+
+        long_txt = str([n for n in xrange(supported_size)]).strip('[]')
+        material = Material(description=long_txt)
+
+        with self.assertRaises(ValueError):
+            self.container.add_material(material)
+
     def test_update_material(self):
         # given
         existing = self.container.get_material(self.material_1.uid)

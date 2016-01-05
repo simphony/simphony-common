@@ -8,10 +8,11 @@ from simphony.io.data_container_description import Record
 from simphony.io.data_conversion import convert_from_file_type
 
 MATERIALS_VERSION = 1
+DESCRIPTION_STRING_SIZE = 256
 
 
 class _MaterialDescription(Record):
-    description = tables.StringCol(256, pos=2)
+    description = tables.StringCol(itemsize=DESCRIPTION_STRING_SIZE)
 
 
 class H5MaterialsItems(DataContainerTable):
@@ -80,6 +81,7 @@ class H5Materials(object):
         ------
         ValueError:
             If a material with the same uid already exists
+            If material description string is too long, default 256
 
         """
         uid = material.uid
@@ -89,6 +91,10 @@ class H5Materials(object):
             raise ValueError(
                 'Record (id={id}) already exists'.format(id=uid))
         else:
+            if len(material.description) > DESCRIPTION_STRING_SIZE:
+                raise ValueError(
+                    'Material description too long >{size}'.format(
+                        size=DESCRIPTION_STRING_SIZE))
             row = table.row
             row['index'] = uid.hex
             row['description'] = material.description
