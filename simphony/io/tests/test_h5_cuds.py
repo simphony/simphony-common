@@ -259,7 +259,7 @@ class TestLatticeCudsOperations(LatticeEngineCheck, unittest.TestCase):
             engine.close()
 
 
-class TestMaterialsOperations(unittest.TestCase):
+class TestMaterialsCudsOperations(unittest.TestCase):
 
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
@@ -276,14 +276,8 @@ class TestMaterialsOperations(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.temp_dir)
 
-    def file_factory(self):
-        return H5CUDS.open(self.filename)
-
-    def cleanup(self):
-        os.remove(self.filename)
-
     def test_add_get_materials(self):
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
         expected_materials_dict = {}
         for material in self.expected.iter_materials():
             expected_materials_dict[material.uid] = material
@@ -292,7 +286,7 @@ class TestMaterialsOperations(unittest.TestCase):
 
         # Closing and reopening the file
         handle.close()
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
 
         stored = handle.get_materials()
 
@@ -304,17 +298,16 @@ class TestMaterialsOperations(unittest.TestCase):
                 material, expected_materials_dict[material.uid])
 
         handle.close()
-        self.cleanup()
 
     def test_remove_materials(self):
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
         handle.add_materials(self.expected)
 
         handle.remove_materials()
 
         # Closing and reopening the file
         handle.close()
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
 
         stored = handle.get_materials()
         stored_materials = [material for material in stored.iter_materials()]
@@ -323,20 +316,18 @@ class TestMaterialsOperations(unittest.TestCase):
         self.assertEqual(len(stored_materials), 0)
 
         handle.close()
-        self.cleanup()
 
     def test_error_when_adding_existing_materials(self):
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
         handle.add_materials(self.expected)
 
         handle.close()
-        handle = self.file_factory()
+        handle = H5CUDS.open(self.filename)
 
         with self.assertRaises(ValueError):
             handle.add_materials(self.expected)
 
         handle.close()
-        self.cleanup()
 
 
 if __name__ == '__main__':

@@ -15,36 +15,34 @@ from simphony.core.data_container import DataContainer
 from simphony.testing.utils import compare_materials
 
 
-class TestH5MaterialsAddGetMaterial(unittest.TestCase):
+class TestH5MaterialsMethods(unittest.TestCase):
 
     def container_factory(self):
         h5mat = H5Materials(self.handle._root.materials)
 
-        data = DataContainer({CUBA.DENSITY: 1900,
-                              CUBA.POISSON_RATIO: 0.35,
-                              CUBA.YOUNG_MODULUS: 723000000})
-        self.material_1 = Material(data=data, description="test material 1")
-        h5mat.add_material(self.material_1)
+        self._material_dict = {}
+        for i in xrange(5):
+            data = DataContainer({CUBA.DENSITY: 1000+200*i,
+                                  CUBA.POISSON_RATIO: 0.1+0.05*i,
+                                  CUBA.YOUNG_MODULUS: 10000000000*(1+0.1*i)})
 
-        data = DataContainer({CUBA.DENSITY: 3100,
-                              CUBA.POISSON_RATIO: 0.23,
-                              CUBA.YOUNG_MODULUS: 250000000000})
-        self.material_2 = Material(data=data, description="test material 2")
-        h5mat.add_material(self.material_2)
+            material = Material(
+                data=data, description="test material number "+str(i))
+            self._material_dict[material.uid] = material
+            h5mat.add_material(material)
 
         return h5mat
 
     def setUp(self):
         self.temp_dir = tempfile.mkdtemp()
         self.filename = os.path.join(self.temp_dir, 'test_file.cuds')
-        self.addCleanup(self.cleanup)
         self.handle = H5CUDS.open(self.filename)
         self.container = self.container_factory()
 
         self.addTypeEqualityFunc(
             Material, partial(compare_materials, testcase=self))
 
-    def cleanup(self):
+    def tearDown(self):
         if os.path.exists(self.filename):
             self.handle.close()
         shutil.rmtree(self.temp_dir)
@@ -75,7 +73,7 @@ class TestH5MaterialsAddGetMaterial(unittest.TestCase):
         table = self.container._materials._table
         supported_size = table.description.description.size
 
-        long_txt = str([n for n in xrange(supported_size)]).strip('[]')
+        long_txt = str([n for n in xrange(supported_size)])
         material = Material(description=long_txt)
 
         with self.assertRaises(ValueError):
@@ -83,9 +81,10 @@ class TestH5MaterialsAddGetMaterial(unittest.TestCase):
 
     def test_update_material(self):
         # given
-        existing = self.container.get_material(self.material_1.uid)
+        uid = self._material_dict.keys()[0]
+        existing = self.container.get_material(uid)
 
-        existing.data[CUBA.YOUNG_MODULUS] = 10000000000
+        existing.data[CUBA.YOUNG_MODULUS] = 333000000000
         existing.description = "some other test material"
         modified = Material.from_material(existing)
 
@@ -106,7 +105,7 @@ class TestH5MaterialsAddGetMaterial(unittest.TestCase):
         table = self.container._materials._table
         supported_size = table.description.description.size
 
-        long_txt = str([n for n in xrange(supported_size)]).strip('[]')
+        long_txt = str([n for n in xrange(supported_size)])
         material = Material(description='')
         self.container.add_material(material)
 
@@ -116,53 +115,20 @@ class TestH5MaterialsAddGetMaterial(unittest.TestCase):
 
     def test_remove_material(self):
         # when
-        self.container.remove_material(self.material_2.uid)
+        uid = self._material_dict.keys()[0]
+        self.container.remove_material(uid)
 
         # can't get the removed material
         with self.assertRaises(KeyError):
-            self.container.get_material(self.material_2.uid)
+            self.container.get_material(uid)
 
         # can't remove a material twice
         with self.assertRaises(KeyError):
-            self.container.remove_material(self.material_2.uid)
-
-
-class TestH5MaterialsIterMaterials(unittest.TestCase):
-
-    def container_factory(self):
-        h5mat = H5Materials(self.handle._root.materials)
-
-        data = DataContainer({CUBA.DENSITY: 1900,
-                              CUBA.POISSON_RATIO: 0.35,
-                              CUBA.YOUNG_MODULUS: 723000000})
-
-        self.iter_materials_dict = {}
-        for i in xrange(5):
-            iter_mat = Material(
-                data=data, description="iter material "+str(i))
-            self.iter_materials_dict[iter_mat.uid] = iter_mat
-            h5mat.add_material(iter_mat)
-
-        return h5mat
-
-    def setUp(self):
-        self.temp_dir = tempfile.mkdtemp()
-        self.filename = os.path.join(self.temp_dir, 'test_file.cuds')
-        self.addCleanup(self.cleanup)
-        self.handle = H5CUDS.open(self.filename)
-        self.container = self.container_factory()
-
-        self.addTypeEqualityFunc(
-            Material, partial(compare_materials, testcase=self))
-
-    def cleanup(self):
-        if os.path.exists(self.filename):
-            self.handle.close()
-        shutil.rmtree(self.temp_dir)
+            self.container.remove_material(uid)
 
     def test_iter_materials_when_passing_uids(self):
         # when
-        some_uids = self.iter_materials_dict.keys()[0:3]
+        some_uids = self._material_dict.keys()[0:3]
         iterated_materials = [
             material for material in self.container.iter_materials(
                 some_uids)]
@@ -180,14 +146,14 @@ class TestH5MaterialsIterMaterials(unittest.TestCase):
         # then
         # The order of iteration is not important in this case.
         self.assertEqual(
-            len(self.iter_materials_dict), len(iterated_materials))
+            len(self._material_dict), len(iterated_materials))
         for material in iterated_materials:
             self.assertEqual(
-                material, self.iter_materials_dict[material.uid])
+                material, self._material_dict[material.uid])
 
     def test_exception_on_iter_materials_when_passing_wrong_uids(self):
         # given
-        some_uids = self.iter_materials_dict.keys()[0:3]
+        some_uids = self._material_dict.keys()[0:3]
         some_uids.append(uuid.uuid4())
 
         # then
