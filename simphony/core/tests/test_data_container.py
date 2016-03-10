@@ -138,6 +138,33 @@ class TestDataContainer(unittest.TestCase):
         with self.assertRaises(ValueError):
             container[100] = 29
 
+    def test_clone(self):
+        data = {key: key + 3 for key in CUBA}
+        container = DataContainer(data)
+
+        # Check the bare clone functionality
+        clone = container.clone()
+
+        self.assertEqual(data, clone)
+        self.assertIsNot(data, clone)
+
+        # Check the extraction of a smaller set
+        keys = [CUBA.TEMPERATURE, CUBA.RADIUS]
+        clone = container.clone(keys=keys)
+        self.assertEqual(len(clone), len(keys))
+        for k in keys:
+            self.assertIn(k, clone)
+
+        # Check if it ignores the non-present key
+        container = DataContainer({CUBA.TEMPERATURE: 1,
+                                   CUBA.MASS: 5})
+        clone = container.clone(keys)
+        self.assertEqual(len(clone), 1)
+        self.assertIn(CUBA.TEMPERATURE, clone)
+
+        with self.assertRaises(TypeError):
+            container.clone(["MASS"])
+
 
 if __name__ == '__main__':
     unittest.main()
