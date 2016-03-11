@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from abc import ABCMeta, abstractmethod
+from abc import ABCMeta, abstractmethod, abstractproperty
 
 
 class ABCParticles(object):
@@ -361,4 +361,34 @@ class ABCParticles(object):
             If the type of the item is not supported in the current
             container.
 
+        """
+
+    @abstractproperty
+    def particle_keys(self):
+        """ Return the all the keys with associated data for the particles.
+
+        For example, if two particles exist, one with data for TEMPERATURE
+        and the other for MASS, the result of this method will be
+        set([CUBA.TEMPERATURE, CUBA.MASS])
+
+        Returns
+        -------
+        keys : set
+            A set containing the accumulated CUBA keys available throughout
+            the particles.
+        """
+
+    @abstractproperty
+    def bond_keys(self):
+        """ Return the all the keys with associated data for the particles.
+
+        For example, if two particles exist, one with data for TEMPERATURE
+        and the other for MASS, the result of this method will be
+        set([CUBA.TEMPERATURE, CUBA.MASS])
+
+        Returns
+        -------
+        keys : set
+            A set containing the accumulated CUBA keys available throughout
+            the particles.
         """
