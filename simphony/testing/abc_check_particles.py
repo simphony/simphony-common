@@ -2,6 +2,7 @@ import abc
 import uuid
 from functools import partial
 
+from simphony.core.cuba import CUBA
 from simphony.testing.utils import (
     compare_particles, create_particles, compare_bonds, create_bonds,
     create_data_container, compare_data_containers,
@@ -206,6 +207,23 @@ class CheckAddingParticles(object):
         with self.assertRaises(ValueError):
             # when
             container.add_particles(self.particle_list)
+
+    def test_particle_keys_addition(self):
+        container = self.container_factory('bar')
+
+        self.assertEqual(len(container.particle_keys), 0)
+        self.assertEqual(len(container.bond_keys), 0)
+
+        container.add_particles(create_particles(3, [CUBA.TEMPERATURE]))
+
+        self.assertEqual(len(container.particle_keys), 1)
+        self.assertIn(CUBA.TEMPERATURE, container.particle_keys)
+
+        container.add_particles(create_particles(3, [CUBA.RADIUS]))
+
+        self.assertEqual(len(container.particle_keys), 2)
+        self.assertIn(CUBA.TEMPERATURE, container.particle_keys)
+        self.assertIn(CUBA.RADIUS, container.particle_keys)
 
 
 class CheckManipulatingParticles(object):
@@ -432,6 +450,44 @@ class CheckManipulatingParticles(object):
         with self.assertRaises(ValueError):
             container.count_of(CUDSItem.EDGE)
 
+    def test_particle_keys_update(self):
+        container = self.container_factory('bar')
+        temperature_uids = container.add_particles(
+            create_particles(1, [CUBA.TEMPERATURE]))
+
+        particle = container.get_particle(temperature_uids[0])
+        particle.data[CUBA.RADIUS] = 10
+
+        container.update_particles([particle])
+
+        self.assertEqual(len(container.particle_keys), 2)
+
+        particle = container.get_particle(temperature_uids[0])
+        del particle.data[CUBA.TEMPERATURE]
+
+        container.update_particles([particle])
+
+        self.assertEqual(len(container.particle_keys), 1)
+        self.assertIn(CUBA.RADIUS, container.particle_keys)
+
+    def test_particle_keys_removal(self):
+        container = self.container_factory('bar')
+        temperature_uids = container.add_particles(
+            create_particles(1, [CUBA.TEMPERATURE]))
+        radius_uids = container.add_particles(
+            create_particles(1, [CUBA.RADIUS]))
+
+        self.assertEqual(len(container.particle_keys), 2)
+
+        container.remove_particles(radius_uids)
+
+        self.assertEqual(len(container.particle_keys), 1)
+        self.assertNotIn(CUBA.RADIUS, container.particle_keys)
+
+        container.remove_particles(temperature_uids)
+
+        self.assertEqual(len(container.particle_keys), 0)
+
 
 class CheckAddingBonds(object):
 
@@ -573,6 +629,19 @@ class CheckAddingBonds(object):
         with self.assertRaises(AttributeError):
             # when
             self.container.add_bonds(bonds)
+
+    def test_bond_keys_addition(self):
+        particle_list = create_particles(2, [])
+        container = self.container_factory("bar")
+        container.add_particles(particle_list)
+        bond_cuba_keys = [CUBA.BOND_LABEL, CUBA.BOND_TYPE]
+        bond_list = create_bonds(1, bond_cuba_keys, particle_list)
+        container.add_bonds(bond_list)
+
+        # then
+        self.assertEqual(len(container.bond_keys), 2)
+        for key in bond_cuba_keys:
+            self.assertIn(key, container.bond_keys)
 
 
 class CheckManipulatingBonds(object):
@@ -800,3 +869,35 @@ class CheckManipulatingBonds(object):
         # then
         with self.assertRaises(ValueError):
             container.count_of(CUDSItem.EDGE)
+
+    def test_bond_keys_removal(self):
+        particle_list = create_particles(2, [])
+        container = self.container_factory("bar")
+        container.add_particles(particle_list)
+
+        bond_type_ids = container.add_bonds(
+            create_bonds(1, [CUBA.BOND_TYPE], particle_list))
+
+        bond_label_ids = container.add_bonds(
+            create_bonds(1, [CUBA.BOND_LABEL], particle_list))
+
+        container.remove_bonds(bond_type_ids)
+        self.assertEqual(len(container.bond_keys), 1)
+        self.assertNotIn(CUBA.BOND_TYPE, container.bond_keys)
+
+    def test_bond_keys_update(self):
+        particle_list = create_particles(2, [])
+        container = self.container_factory('bar')
+
+        bond_ids = container.add_bonds(
+            create_bonds(1, [CUBA.BOND_TYPE, CUBA.BOND_LABEL], particle_list))
+
+        self.assertEqual(len(container.bond_keys), 2)
+
+        bond = container.get_bond(bond_ids[0])
+        del bond.data[CUBA.BOND_TYPE]
+
+        container.update_bonds([bond])
+
+        self.assertEqual(len(container.bond_keys), 1)
+        self.assertNotIn(CUBA.BOND_TYPE, container.bond_keys)

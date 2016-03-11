@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 import uuid
+from collections import defaultdict
 
-from simphony.cuds.abc_particles import ABCParticles
 from simphony.core.cuds_item import CUDSItem
 from simphony.core.data_container import DataContainer
+from simphony.cuds.abc_particles import ABCParticles
+from simphony.cuds.common import increment_keys_count, decrement_keys_count
 
 
 class Particles(ABCParticles):
@@ -35,6 +37,14 @@ class Particles(ABCParticles):
         self._particles = {}
         self._bonds = {}
         self._data = DataContainer()
+
+        # To know how many keys are accessible, we keep track of them
+        # when particles or bonds are added, removed and updated.
+        # These two defaultdicts do all the heavywork, and are the source
+        # of the particle_keys/bond_keys properties.
+        self._particle_keys = defaultdict(lambda: 0)
+        self._bond_keys = defaultdict(lambda: 0)
+
         self.name = name
 
         self._items_count = {
@@ -88,6 +98,8 @@ class Particles(ABCParticles):
         """
         uids = []
         for particle in iterable:
+            increment_keys_count(self._particle_keys, particle)
+
             uid = self._add_element(
                 self._particles, particle, clone=Particle.from_particle)
             uids.append(uid)
@@ -129,6 +141,7 @@ class Particles(ABCParticles):
         """
         uids = []
         for bond in iterable:
+            increment_keys_count(self._bond_keys, bond)
             uid = self._add_element(self._bonds, bond, Bond.from_bond)
             uids.append(uid)
         return uids
@@ -166,8 +179,15 @@ class Particles(ABCParticles):
 
         """
         for particle in iterable:
+            try:
+                stored_particle = self._particles[particle.uid]
+            except KeyError:
+                raise ValueError('id: {} does not exist'.format(particle.uid))
+
+            decrement_keys_count(self._particle_keys, stored_particle)
             self._update_element(
                 self._particles, particle, clone=Particle.from_particle)
+            increment_keys_count(self._particle_keys, particle)
 
     def update_bonds(self, iterable):
         """Updates a set of bonds from the provided iterable.
@@ -201,7 +221,14 @@ class Particles(ABCParticles):
 
         """
         for bond in iterable:
+            try:
+                stored_bond = self._bonds[bond.uid]
+            except KeyError:
+                raise ValueError('id: {} does not exist'.format(bond.uid))
+
+            decrement_keys_count(self._bond_keys, stored_bond)
             self._update_element(self._bonds, bond, clone=Bond.from_bond)
+            increment_keys_count(self._bond_keys, bond)
 
     def get_particle(self, uid):
         """Returns a copy of the particle with the 'particle_id' id.
@@ -279,6 +306,8 @@ class Particles(ABCParticles):
 
         """
         for uid in uids:
+            particle = self._particles[uid]
+            decrement_keys_count(self._particle_keys, particle)
             del self._particles[uid]
 
     def remove_bonds(self, uids):
@@ -307,6 +336,8 @@ class Particles(ABCParticles):
 
         """
         for uid in uids:
+            bond = self._bonds[uid]
+            decrement_keys_count(self._bond_keys, bond)
             del self._bonds[uid]
 
     def iter_particles(self, uids=None):
@@ -482,6 +513,14 @@ class Particles(ABCParticles):
             cur_dict[uid] = clone(element)
         else:
             raise ValueError('id: {} does not exist'.format(uid))
+
+    @property
+    def particle_keys(self):
+        return set(self._particle_keys.keys())
+
+    @property
+    def bond_keys(self):
+        return set(self._bond_keys.keys())
 
 
 class Particle(object):
