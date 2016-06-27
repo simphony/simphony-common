@@ -18,15 +18,19 @@ def _finters(a, b, f, arg2, C):
 
     Parameters
     ----------
-    a : lower limit for the search interval
-    b : upper limit for the search interval
+    a : float
+        lower limit for the search interval
+    b : float
+        upper limit for the search interval
     f : function of 2 arguments
-    arg2 : second argument of f
-    C : constant
+    arg2 : float
+           second argument of f
+    C : float
+        constant
 
     Returns
     -------
-    The intersection
+    The intersection : float
 
     Raises
     ------
@@ -42,7 +46,7 @@ def _finters(a, b, f, arg2, C):
     return x0
 
 
-def _area_calc(Pr, Tr, reos, head_ab, body_ab, tail_ab):
+def _area_calc(Pr, Tr, reosf, head_ab, body_ab, tail_ab):
     """Compute the Maxwell's areas.
 
     That is, compute the areas demarcated
@@ -50,36 +54,42 @@ def _area_calc(Pr, Tr, reos, head_ab, body_ab, tail_ab):
 
     Parameters
     ----------
-    Pr : reduced pressure, aka constant pressure
-    Tr : reduced temperature
-    reos : reduced equation of state
-    head_ab : head part of the isotherm, aka head
-    body_ab : body part of the isotherm, aka body
-    tail_ab : tail part of the isotherm, aka tail
+    Pr : float
+         reduced pressure, aka constant pressure
+    Tr : float
+         reduced temperature
+    reosf : function
+            reduced equation of state
+    head_ab : iterable of float (at least two elements)
+              head part of the isotherm (xstart and xend), aka head
+    body_ab : iterable of float (at least two elements)
+              body part of the isotherm (xstart and xend), aka body
+    tail_ab : iterable of float (at least two elements)
+              tail part of the isotherm (xstart and xend), aka tail
 
     Returns
     -------
     A tuple with two elements:
-        1. A tuple including the intersections between the constant
+        1. A tuple including the intersections (floats) between the constant
            pressure and the head (1.1.), body (1.2.), and tail (1.3.) part.
 
         2. A tuple including the area
-           2.1. below the constant pressure (negative),
-           2.2. above the constant pressure (positive).
+           2.1. below the constant pressure (negative float),
+           2.2. above the constant pressure (positive float).
 
     """
-    h0 = _finters(head_ab[0], head_ab[1], reos, Tr, Pr)
-    b0 = _finters(body_ab[0], body_ab[1], reos, Tr, Pr)
-    t0 = _finters(tail_ab[0], tail_ab[1], reos, Tr, Pr)
+    h0 = _finters(head_ab[0], head_ab[1], reosf, Tr, Pr)
+    b0 = _finters(body_ab[0], body_ab[1], reosf, Tr, Pr)
+    t0 = _finters(tail_ab[0], tail_ab[1], reosf, Tr, Pr)
 
     # quad from scipy
-    a1 = quad(reos, h0, b0, (Tr,))[0] - (b0 - h0)*Pr
-    a2 = quad(reos, b0, t0, (Tr,))[0] - (t0 - b0)*Pr
+    a1 = quad(reosf, h0, b0, (Tr,))[0] - (b0 - h0)*Pr
+    a2 = quad(reosf, b0, t0, (Tr,))[0] - (t0 - b0)*Pr
 
     return ((h0, b0, t0), (a1, a2))
 
 
-def _area_diff(Pr, Tr, reos, head_ab, body_ab, tail_ab):
+def _area_diff(Pr, Tr, reosf, head_ab, body_ab, tail_ab):
     """Compute the difference between Maxwell's areas.
 
     That is, compute the difference between areas
@@ -87,19 +97,25 @@ def _area_diff(Pr, Tr, reos, head_ab, body_ab, tail_ab):
 
     Parameters
     ----------
-    Pr : reduced pressure, aka constant pressure
-    Tr : reduced temperature
-    reos : reduced equation of state
-    head_ab : head part of the isotherm, aka head
-    body_ab : body part of the isotherm, aka body
-    tail_ab : tail part of the isotherm, aka tail
+    Pr : float
+         reduced pressure, aka constant pressure
+    Tr : float
+         reduced temperature
+    reosf : function
+            reduced equation of state
+    head_ab : iterable of float (at least two elements)
+              head part of the isotherm (xstart and xend), aka head
+    body_ab : iterable of float (at least two elements)
+              body part of the isotherm (xstart and xend), aka body
+    tail_ab : iterable of float (at least two elements)
+              tail part of the isotherm (xstart and xend), aka tail
 
     Returns
     -------
     The difference between Maxwell's areas (absolute value).
 
     """
-    (intersects, areas) = _area_calc(Pr, Tr, reos, head_ab, body_ab, tail_ab)
+    (intersects, areas) = _area_calc(Pr, Tr, reosf, head_ab, body_ab, tail_ab)
     return np.fabs(areas[0] + areas[1])
 
 
@@ -110,18 +126,20 @@ def liquid_vapour_density(Trs, reos, iSearchMax=40.0, RhorMin=1e-12):
 
     Parameters
     ----------
-    Trs : Reduced temperatures (iterable)
-    reos : Reduced equation of state
-           (object of the class ReducedEquationOfState)
-    iSearchMax : upper limit for the reduced molar volume, Vrmol, in the
+    Trs : iterable of float
+          Reduced temperatures
+    reos :  ReducedEquationOfState
+    iSearchMax : float
+                 upper limit for the reduced molar volume, Vrmol, in the
                  search of the primary extrema (default value 40.0)
-    RhorMin : lower limit for the reduced (vapour) density; limits the range
+    RhorMin : float
+              lower limit for the reduced (vapour) density; limits the range
               of solutions, i.e. a constraint for the equal area optimization
               problem (default value 1e-12; VrmolMax := 1/RhorMin)
 
     Returns
     -------
-    List of tuples, where each tuple has 6 elements:
+    List of tuples, where each tuple has 6 elements (floats):
         1. Reduced temperature, and associated
         2. Reduced equilibrium pressure,
         3. Reduced molar volume for the vapour phase,

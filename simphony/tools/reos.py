@@ -28,13 +28,15 @@ class ReducedEquationOfState(object):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
 
 
@@ -57,13 +59,15 @@ class ReducedIdealGas(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         return Tr/Vrmol
 
@@ -87,13 +91,15 @@ class ReducedVanDerWaals(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         rep = 8*Tr/(3*Vrmol - 1)
         att = 3/(Vrmol*Vrmol)
@@ -124,13 +130,15 @@ class ReducedRedlichKwong(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         rep = 3*Tr/(Vrmol - self._cff)
         att = 1/(self._cff*np.sqrt(Tr)*Vrmol*(Vrmol + self._cff))
@@ -143,7 +151,8 @@ class ReducedSoave(ReducedEquationOfState):
 
     Attributes
     ----------
-    Omega: acentric factor (default value for water)
+    Omega: float
+           acentric factor (default value for water)
     """
 
     def __init__(self, Omega=0.344):
@@ -172,13 +181,15 @@ class ReducedSoave(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         rep = 3*Tr/(Vrmol - self._cff)
 
@@ -195,7 +206,8 @@ class ReducedPengRobinson(ReducedEquationOfState):
 
     Attributes
     ----------
-    Omega: acentric factor (default value for water)
+    Omega: float
+           acentric factor (default value for water)
     """
 
     def __init__(self, Omega=0.344):
@@ -224,13 +236,15 @@ class ReducedPengRobinson(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         rep = 3.2573*Tr/(Vrmol - self._cff)
 
@@ -266,13 +280,15 @@ class ReducedCarnahanStarling(ReducedEquationOfState):
 
         Parameters
         ----------
-        Vrmol : Reduced molar volume > VrmolMin;
+        Vrmol : float
+                Reduced molar volume > VrmolMin;
                 Note, Vrmol = 1/reduced density
-        Tr : Reduced temperature > 0
+        Tr : float
+             Reduced temperature > 0
 
         Returns
         -------
-        Reduced pressure
+        Reduced pressure : float
         """
         aux1 = self._cff2/Vrmol
         aux2 = aux1*aux1
