@@ -211,6 +211,12 @@ class TestRestrictedDataContainer(unittest.TestCase):
         pickled_data = cPickle.load(stream)
         self.assertDictEqual(pickled_data, container)
 
+    def test_restricted_data_containers_baseclass(self):
+        container = RestrictedDataContainer()
+
+        self.assertIsInstance(container, DataContainer)
+        self.assertIsInstance(container, RestrictedDataContainer)
+
 
 if __name__ == '__main__':
     unittest.main()

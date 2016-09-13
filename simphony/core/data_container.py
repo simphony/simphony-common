@@ -146,7 +146,8 @@ def create_data_container(restricted_keys,
     mapping = {key.name: key for key in restricted_keys}
 
     new_class = type(class_name, (DataContainer,),
-                     {'__doc__': DataContainer.__doc__,
+                     {'__bases__': (DataContainer),
+                      '__doc__': DataContainer.__doc__,
                       '__slots__': (),
                       'restricted_keys': frozenset(restricted_keys),
                       '_restricted_mapping': mapping})
