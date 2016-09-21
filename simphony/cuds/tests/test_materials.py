@@ -4,7 +4,7 @@ from functools import partial
 
 from simphony.cuds.materials import Materials
 from simphony.cuds.material import Material
-from simphony.testing.utils import (compare_material,
+from simphony.testing.utils import (compare_materials,
                                     create_data_container)
 
 
@@ -13,7 +13,7 @@ class TestMaterials(unittest.TestCase):
 
     def setUp(self):
         self.addTypeEqualityFunc(Material,
-                                 partial(compare_material, testcase=self))
+                                 partial(compare_materials, testcase=self))
         self.materials = Materials()
         self.example_materials = []
         for i in xrange(5):
