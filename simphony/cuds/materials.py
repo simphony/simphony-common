@@ -8,7 +8,8 @@ class Materials(ABCMaterials):
     Class manages the materials.
 
     """
-    def __init__(self):
+    def __init__(self, name):
+        self.name = name
         self._materials = {}
 
     def add_material(self, material):
