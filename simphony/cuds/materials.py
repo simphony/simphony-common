@@ -1,7 +1,8 @@
+from simphony.cuds.abc_materials import ABCMaterials
 from simphony.cuds.material import Material
 
 
-class Materials(object):
+class Materials(ABCMaterials):
     """A class that contains materials.
 
     Class manages the materials.
