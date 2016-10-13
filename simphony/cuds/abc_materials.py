@@ -85,4 +85,3 @@ class ABCMaterials(object):
             uids of specific material to be iterated over. If uids is not
             given, then all materials will be iterated over.
         """
-
