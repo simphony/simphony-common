@@ -1,13 +1,15 @@
+from simphony.cuds.abc_materials import ABCMaterials
 from simphony.cuds.material import Material
 
 
-class Materials(object):
+class Materials(ABCMaterials):
     """A class that contains materials.
 
     Class manages the materials.
 
     """
-    def __init__(self):
+    def __init__(self, name):
+        self.name = name
         self._materials = {}
 
     def add_material(self, material):

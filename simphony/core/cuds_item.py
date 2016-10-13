@@ -12,3 +12,4 @@ class CUDSItem(IntEnum):
     FACE = 4
     CELL = 5
     NODE = 6
+    MATERIAL = 7
