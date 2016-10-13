@@ -1,11 +1,9 @@
 import tables
 import uuid
 
-from simphony.core import DataContainer
 from simphony.cuds.abc_materials import ABCMaterials
 from simphony.cuds.material import Material
 from simphony.io.h5_cuds_items import H5CUDSItems
-from simphony.io.indexed_data_container_table import IndexedDataContainerTable
 
 MATERIALS_CUDS_VERSION = 1
 
@@ -31,31 +29,32 @@ class H5MaterialItems(H5CUDSItems):
 
 
 class H5Materials(ABCMaterials):
+    """Representation of a Materials that is mapped onto a HDF5 file.
+    """
     def __init__(self, group):
+        """
+        Parameters
+        ----------
+
+        group:
+            the HDF5 group where the object is exposed.
+        """
         if group._v_attrs.cuds_version != MATERIALS_CUDS_VERSION:
             raise ValueError("Materials file layout has an incompatible "
                              "version")
 
         self._group = group
-        self._data = IndexedDataContainerTable(group, 'data')
         self._materials = H5MaterialItems(group, 'materials')
 
     @property
     def name(self):
-        """ The name of the container
+        """ The name of the materials entry.
         """
         return self._group._v_name
 
     @name.setter
     def name(self, value):
         self._group._f_rename(value)
-
-    @property
-    def data(self):
-        if len(self._data) == 1:
-            return self._data[0]
-        else:
-            return DataContainer()
 
     def add_material(self, material):
         uid = material.uid
