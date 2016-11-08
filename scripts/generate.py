@@ -430,6 +430,10 @@ class CodeGenerator(object):
                     self.optional_user_defined.items()
                     )),
                 )):
+            # FIXME: skip `data`
+            if key == 'data':
+                continue
+
             if hasattr(self, 'populate_'+key):
                 getattr(self, 'populate_'+key)(contents)
                 continue
@@ -818,6 +822,10 @@ class CodeGenerator(object):
                 self.inherited_optional.items(),
                 self.optional_user_defined.items(),
         ):
+            # FIXME: Skip `data`
+            if key == 'data':
+                continue
+
             # Since it is optional, it must have a default entry
             # However if the default value is a CUBA key,
             # we set it to None in the init
