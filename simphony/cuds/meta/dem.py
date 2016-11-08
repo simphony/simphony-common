@@ -45,7 +45,7 @@ class Dem(ComputationalMethod):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.PHYSICS_EQUATION, CUBA.UUID, CUBA.DESCRIPTION, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.PHYSICS_EQUATION, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

@@ -12,7 +12,7 @@ class CoulombFrictionForce(MaterialRelation):
     cuba_key = CUBA.COULOMB_FRICTION_FORCE
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  friction_coefficient=0.0):

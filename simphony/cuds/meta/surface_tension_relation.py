@@ -11,7 +11,10 @@ class SurfaceTensionRelation(MaterialRelation):
 
     cuba_key = CUBA.SURFACE_TENSION_RELATION
 
-    def __init__(self, material, description="", name="",
+    def __init__(self,
+                 material=None,
+                 description="",
+                 name="",
                  surface_tension=0.07):
 
         self._data = DataContainer()

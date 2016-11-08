@@ -12,7 +12,7 @@ class DissipationForce(MaterialRelation):
     cuba_key = CUBA.DISSIPATION_FORCE
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  restitution_coefficient=1.0):

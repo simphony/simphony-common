@@ -12,7 +12,7 @@ class BravaisLattice(Lattice):
     cuba_key = CUBA.BRAVAIS_LATTICE
 
     def __init__(self,
-                 primitive_cell,
+                 primitive_cell=None,
                  description="",
                  name="",
                  lattice_parameter=None):
@@ -86,7 +86,7 @@ class BravaisLattice(Lattice):
     @classmethod
     def supported_parameters(cls):
         return (CUBA.ORIGIN, CUBA.LATTICE_PARAMETER, CUBA.DESCRIPTION,
-                CUBA.PRIMITIVE_CELL, CUBA.SIZE, CUBA.UUID, CUBA.NAME)
+                CUBA.UUID, CUBA.PRIMITIVE_CELL, CUBA.SIZE, CUBA.NAME)
 
     @classmethod
     def parents(cls):

@@ -12,7 +12,7 @@ class LennardJones_6_12(PairPotential):
     cuba_key = CUBA.LENNARD_JONES_6_12
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  van_der_waals_radius=1.0,
@@ -98,9 +98,9 @@ class LennardJones_6_12(PairPotential):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.DESCRIPTION, CUBA.MATERIAL, CUBA.UUID,
-                CUBA.CUTOFF_DISTANCE, CUBA.VAN_DER_WAALS_RADIUS,
-                CUBA.ENERGY_WELL_DEPTH, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.ENERGY_WELL_DEPTH, CUBA.MATERIAL,
+                CUBA.UUID, CUBA.CUTOFF_DISTANCE, CUBA.VAN_DER_WAALS_RADIUS,
+                CUBA.NAME)
 
     @classmethod
     def parents(cls):

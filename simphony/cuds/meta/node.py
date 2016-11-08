@@ -11,7 +11,7 @@ class Node(CUDSComponent):
 
     cuba_key = CUBA.NODE
 
-    def __init__(self, index, description="", name=""):
+    def __init__(self, index=None, description="", name=""):
 
         self._data = DataContainer()
 
@@ -53,7 +53,7 @@ class Node(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.UUID, CUBA.INDEX, CUBA.DESCRIPTION, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.INDEX, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

@@ -51,8 +51,8 @@ class Particles(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.NAME, CUBA.PARTICLE, CUBA.DESCRIPTION, CUBA.UUID,
-                CUBA.BOND)
+        return (CUBA.DESCRIPTION, CUBA.PARTICLE, CUBA.BOND, CUBA.UUID,
+                CUBA.NAME)
 
     @classmethod
     def parents(cls):

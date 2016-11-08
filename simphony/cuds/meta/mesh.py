@@ -63,8 +63,8 @@ class Mesh(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.CELL, CUBA.EDGE, CUBA.DESCRIPTION, CUBA.POINT, CUBA.FACE,
-                CUBA.UUID, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.POINT, CUBA.UUID, CUBA.FACE, CUBA.CELL,
+                CUBA.EDGE, CUBA.NAME)
 
     @classmethod
     def parents(cls):

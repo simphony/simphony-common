@@ -11,7 +11,7 @@ class Boundary(CUDSComponent):
 
     cuba_key = CUBA.BOUNDARY
 
-    def __init__(self, condition, description="", name=""):
+    def __init__(self, condition=None, description="", name=""):
 
         self._data = DataContainer()
 
@@ -56,7 +56,7 @@ class Boundary(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.UUID, CUBA.DESCRIPTION, CUBA.CONDITION, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.UUID, CUBA.CONDITION, CUBA.NAME)
 
     @classmethod
     def parents(cls):

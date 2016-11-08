@@ -11,7 +11,12 @@ class IntegrationStep(ComputationalMethod):
 
     cuba_key = CUBA.INTEGRATION_STEP
 
-    def __init__(self, size, final, description="", name="", current=0):
+    def __init__(self,
+                 size=None,
+                 final=None,
+                 description="",
+                 name="",
+                 current=0):
 
         self._data = DataContainer()
 

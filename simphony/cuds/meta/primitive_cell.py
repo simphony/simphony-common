@@ -55,7 +55,7 @@ class PrimitiveCell(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.LATTICE_VECTORS, CUBA.UUID, CUBA.DESCRIPTION, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.LATTICE_VECTORS, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

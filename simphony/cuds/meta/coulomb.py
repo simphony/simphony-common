@@ -12,7 +12,7 @@ class Coulomb(PairPotential):
     cuba_key = CUBA.COULOMB
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  cutoff_distance=1.0,
@@ -84,8 +84,8 @@ class Coulomb(PairPotential):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.DESCRIPTION, CUBA.DIELECTRIC_CONSTANT,
-                CUBA.CUTOFF_DISTANCE, CUBA.MATERIAL, CUBA.UUID, CUBA.NAME)
+        return (CUBA.DESCRIPTION, CUBA.MATERIAL, CUBA.UUID,
+                CUBA.CUTOFF_DISTANCE, CUBA.DIELECTRIC_CONSTANT, CUBA.NAME)
 
     @classmethod
     def parents(cls):

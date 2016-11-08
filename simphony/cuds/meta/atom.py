@@ -53,7 +53,7 @@ class Atom(Particle):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.MASS, CUBA.UUID, CUBA.POSITION)
+        return (CUBA.POSITION, CUBA.MASS, CUBA.UUID)
 
     @classmethod
     def parents(cls):

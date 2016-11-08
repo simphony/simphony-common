@@ -12,7 +12,7 @@ class SjkrCohesionForce(MaterialRelation):
     cuba_key = CUBA.SJKR_COHESION_FORCE
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  cohesion_energy_density=0.0):

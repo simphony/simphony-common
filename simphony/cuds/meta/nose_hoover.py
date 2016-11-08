@@ -12,7 +12,7 @@ class NoseHoover(Thermostat):
     cuba_key = CUBA.NOSE_HOOVER
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  coupling_time=1.0,
@@ -87,8 +87,8 @@ class NoseHoover(Thermostat):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.UUID, CUBA.TEMPERATURE, CUBA.COUPLING_TIME,
-                CUBA.DESCRIPTION, CUBA.MATERIAL, CUBA.NAME)
+        return (CUBA.TEMPERATURE, CUBA.COUPLING_TIME, CUBA.DESCRIPTION,
+                CUBA.MATERIAL, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

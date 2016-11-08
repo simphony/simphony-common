@@ -11,7 +11,7 @@ class Version(CUDSItem):
 
     cuba_key = CUBA.VERSION
 
-    def __init__(self, minor, patch, major, full):
+    def __init__(self, minor=None, patch=None, major=None, full=None):
 
         self._data = DataContainer()
 

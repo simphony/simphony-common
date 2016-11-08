@@ -10,7 +10,7 @@ class Thermostat(MaterialRelation):
 
     cuba_key = CUBA.THERMOSTAT
 
-    def __init__(self, material, description="", name=""):
+    def __init__(self, material=None, description="", name=""):
 
         self._data = DataContainer()
 

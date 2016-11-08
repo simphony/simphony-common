@@ -11,7 +11,7 @@ class MaterialRelation(ModelEquation):
 
     cuba_key = CUBA.MATERIAL_RELATION
 
-    def __init__(self, material, description="", name=""):
+    def __init__(self, material=None, description="", name=""):
 
         self._data = DataContainer()
 

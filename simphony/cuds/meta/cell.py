@@ -10,7 +10,7 @@ class Cell(MeshElement):
 
     cuba_key = CUBA.CELL
 
-    def __init__(self, point):
+    def __init__(self, point=None):
 
         self._data = DataContainer()
 

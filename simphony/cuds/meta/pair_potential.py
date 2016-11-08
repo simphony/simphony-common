@@ -11,7 +11,7 @@ class PairPotential(InteratomicPotential):
 
     cuba_key = CUBA.PAIR_POTENTIAL
 
-    def __init__(self, material, description="", name=""):
+    def __init__(self, material=None, description="", name=""):
 
         self._data = DataContainer()
 

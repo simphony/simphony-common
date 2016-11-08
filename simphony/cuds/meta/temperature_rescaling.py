@@ -12,7 +12,7 @@ class TemperatureRescaling(Thermostat):
     cuba_key = CUBA.TEMPERATURE_RESCALING
 
     def __init__(self,
-                 material,
+                 material=None,
                  description="",
                  name="",
                  coupling_time=1e-06,
@@ -87,8 +87,8 @@ class TemperatureRescaling(Thermostat):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.UUID, CUBA.TEMPERATURE, CUBA.COUPLING_TIME,
-                CUBA.DESCRIPTION, CUBA.MATERIAL, CUBA.NAME)
+        return (CUBA.TEMPERATURE, CUBA.COUPLING_TIME, CUBA.DESCRIPTION,
+                CUBA.MATERIAL, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

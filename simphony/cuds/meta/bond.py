@@ -11,7 +11,7 @@ class Bond(CUDSItem):
 
     cuba_key = CUBA.BOND
 
-    def __init__(self, particle):
+    def __init__(self, particle=None):
 
         self._data = DataContainer()
 

@@ -10,7 +10,7 @@ class Face(MeshElement):
 
     cuba_key = CUBA.FACE
 
-    def __init__(self, point):
+    def __init__(self, point=None):
 
         self._data = DataContainer()
 

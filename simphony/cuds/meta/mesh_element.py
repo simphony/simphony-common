@@ -11,7 +11,7 @@ class MeshElement(CUDSItem):
 
     cuba_key = CUBA.MESH_ELEMENT
 
-    def __init__(self, point):
+    def __init__(self, point=None):
 
         self._data = DataContainer()
 

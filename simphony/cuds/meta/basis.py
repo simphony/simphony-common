@@ -56,7 +56,7 @@ class Basis(CUDSComponent):
 
     @classmethod
     def supported_parameters(cls):
-        return (CUBA.UUID, CUBA.VECTOR, CUBA.DESCRIPTION, CUBA.NAME)
+        return (CUBA.VECTOR, CUBA.DESCRIPTION, CUBA.UUID, CUBA.NAME)
 
     @classmethod
     def parents(cls):

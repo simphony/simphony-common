@@ -10,7 +10,7 @@ class Edge(MeshElement):
 
     cuba_key = CUBA.EDGE
 
-    def __init__(self, point):
+    def __init__(self, point=None):
 
         self._data = DataContainer()
 

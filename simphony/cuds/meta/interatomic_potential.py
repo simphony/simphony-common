@@ -10,7 +10,7 @@ class InteratomicPotential(MaterialRelation):
 
     cuba_key = CUBA.INTERATOMIC_POTENTIAL
 
-    def __init__(self, material, description="", name=""):
+    def __init__(self, material=None, description="", name=""):
 
         self._data = DataContainer()
 
