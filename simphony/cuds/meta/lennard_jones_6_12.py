@@ -12,13 +12,14 @@ class LennardJones_6_12(PairPotential):
     cuba_key = CUBA.LENNARD_JONES_6_12
 
     def __init__(self,
-                 material,
-                 data=None,
-                 description=None,
-                 name=None,
+                 material=None,
+                 description="",
+                 name="",
                  van_der_waals_radius=1.0,
                  cutoff_distance=1.0,
                  energy_well_depth=1.0):
+
+        self._data = DataContainer()
 
         self.material = material
         self.energy_well_depth = energy_well_depth
@@ -26,17 +27,20 @@ class LennardJones_6_12(PairPotential):
         self.van_der_waals_radius = van_der_waals_radius
         self.name = name
         self.description = description
-        if data:
-            internal_data = self.data
-            internal_data.update(data)
-            self.data = internal_data
-
         # This is a system-managed, read-only attribute
         self._models = [CUBA.ATOMISTIC]
         # This is a system-managed, read-only attribute
         self._definition = 'A Lennard-Jones 6-12 Potential'  # noqa
         # This is a system-managed, read-only attribute
         self._variables = [CUBA.POSITION, CUBA.POTENTIAL_ENERGY]
+
+    @property
+    def data(self):
+        return DataContainer(self._data)
+
+    @data.setter
+    def data(self, new_data):
+        self._data = DataContainer(new_data)
 
     @property
     def energy_well_depth(self):
@@ -73,20 +77,6 @@ class LennardJones_6_12(PairPotential):
         data = self.data
         data[CUBA.VAN_DER_WAALS_RADIUS] = value
         self.data = data
-
-    @property
-    def data(self):
-        try:
-            data_container = self._data
-        except AttributeError:
-            self._data = DataContainer()
-            data_container = self._data
-
-        return DataContainer(data_container)
-
-    @data.setter
-    def data(self, new_data):
-        self._data = DataContainer(new_data)
 
     @property
     def models(self):

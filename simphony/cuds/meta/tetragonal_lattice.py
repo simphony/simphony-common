@@ -11,22 +11,18 @@ class TetragonalLattice(BravaisLattice):
     cuba_key = CUBA.TETRAGONAL_LATTICE
 
     def __init__(self,
-                 primitive_cell,
-                 data=None,
-                 description=None,
-                 name=None,
+                 primitive_cell=None,
+                 description="",
+                 name="",
                  lattice_parameter=None):
+
+        self._data = DataContainer()
 
         self.primitive_cell = primitive_cell
         if lattice_parameter is None:
             self.lattice_parameter = [1.0, 1.0, 1.0]
         self.name = name
         self.description = description
-        if data:
-            internal_data = self.data
-            internal_data.update(data)
-            self.data = internal_data
-
         # This is a system-managed, read-only attribute
         self._definition = 'A tetragonal lattice'  # noqa
         # This is a system-managed, read-only attribute
@@ -36,13 +32,7 @@ class TetragonalLattice(BravaisLattice):
 
     @property
     def data(self):
-        try:
-            data_container = self._data
-        except AttributeError:
-            self._data = DataContainer()
-            data_container = self._data
-
-        return DataContainer(data_container)
+        return DataContainer(self._data)
 
     @data.setter
     def data(self, new_data):
