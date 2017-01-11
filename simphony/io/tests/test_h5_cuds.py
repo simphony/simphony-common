@@ -141,10 +141,10 @@ class TestParticlesCudsOperations(ParticlesEngineCheck, unittest.TestCase):
         # Add some CUBA data
         for particle in items:
             particle.data = DataContainer({CUBA.VELOCITY: [1, 0, 0]})
-            expected.add_particles([particle])
+            expected.add([particle])
             particle.data = DataContainer(
                 {CUBA.VELOCITY: [1, 0, 0], CUBA.MASS: 1})
-            reference.add_particles([particle])
+            reference.add([particle])
 
         # Store reference dataset along with its data
         engine.add_dataset(reference, {CUBA.PARTICLE: [CUBA.VELOCITY]})
