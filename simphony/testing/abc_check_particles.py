@@ -459,7 +459,7 @@ class CheckAddingBonds(object):
         self.container.add(self.particle_list)
         self.bond_list = create_bonds(
             restrict=self.supported_cuba(), particles=self.particle_list)
-        self.ids = self.container.add_bonds(self.bond_list)
+        self.ids = self.container.add(self.bond_list)
 
     def test_has_bond(self):
         # given and setUp
@@ -487,7 +487,7 @@ class CheckAddingBonds(object):
             data=create_data_container())
 
         # when
-        uids = container.add_bonds([bond])
+        uids = container.add([bond])
         uid = uids[0]
 
         # then
@@ -505,7 +505,7 @@ class CheckAddingBonds(object):
             bonds.append(Bond(particles=ids, data=data))
 
         # when
-        container.add_bonds(bonds)
+        container.add(bonds)
 
         # then
         for bond in bonds:
@@ -526,7 +526,7 @@ class CheckAddingBonds(object):
             data=create_data_container(restrict=self.supported_cuba()))
 
         # when
-        uids = container.add_bonds([bond])
+        uids = container.add([bond])
         bond_uid = uids[0]
 
         # then
@@ -540,7 +540,7 @@ class CheckAddingBonds(object):
         bonds = create_bonds_with_id(restrict=self.supported_cuba())
 
         # when
-        uids = container.add_bonds(bonds)
+        uids = container.add(bonds)
 
         # then
         for bond in bonds:
@@ -553,19 +553,19 @@ class CheckAddingBonds(object):
         # then
         with self.assertRaises(ValueError):
             # when
-            self.container.add_bonds([self.bond_list[4]])
+            self.container.add([self.bond_list[4]])
 
     def test_exception_when_adding_multiple_bonds_twice(self):
         # then
         with self.assertRaises(ValueError):
             # when
-            self.container.add_bonds(self.bond_list)
+            self.container.add(self.bond_list)
 
     def test_exception_when_adding_bond_with_invalid_id(self):
         # then
         with self.assertRaises(AttributeError):
             # when
-            self.container.add_bonds([Bond(uid=object(),
+            self.container.add([Bond(uid=object(),
                                      particles=[uuid.uuid4()])])
 
     def test_exception_when_adding_multiple_bonds_with_invalid_id(self):
@@ -575,7 +575,7 @@ class CheckAddingBonds(object):
         # then
         with self.assertRaises(AttributeError):
             # when
-            self.container.add_bonds(bonds)
+            self.container.add(bonds)
 
 
 class CheckManipulatingBonds(object):
@@ -601,7 +601,7 @@ class CheckManipulatingBonds(object):
         self.container.add(self.particle_list)
         self.bond_list = create_bonds(
             restrict=self.supported_cuba(), particles=self.particle_list)
-        self.ids = self.container.add_bonds(self.bond_list)
+        self.ids = self.container.add(self.bond_list)
 
     def test_get_bond(self):
         # given
