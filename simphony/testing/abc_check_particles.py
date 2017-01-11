@@ -381,8 +381,9 @@ class CheckManipulatingParticles(object):
 
         # when
         iterated_particles = [
-            particle for particle in self.container.iter(ids,
-                                                         item_type=CUBA.PARTICLE)]
+            particle for particle in self.container.iter(
+                ids,
+                item_type=CUBA.PARTICLE)]
 
         # then
         for particle, reference in map(None, iterated_particles, particles):
@@ -743,7 +744,7 @@ class CheckManipulatingBonds(object):
         with self.assertRaises(KeyError):
             # when
             self.container.remove([uuid.UUID(int=12124124),
-                                         uuid.UUID(int=19373737)])
+                                   uuid.UUID(int=19373737)])
 
     def test_iter_bonds_when_passing_ids(self):
         # given
