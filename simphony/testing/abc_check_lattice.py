@@ -141,7 +141,8 @@ class CheckLatticeNodeOperations(object):
         container = self.container
 
         # number of nodes
-        number_of_nodes = sum(1 for node in container.iter(item_type=CUBA.NODE))
+        number_of_nodes = sum(1 for node in container.iter(
+            item_type=CUBA.NODE))
         self.assertEqual(number_of_nodes, numpy.prod(self.size))
 
         # data
