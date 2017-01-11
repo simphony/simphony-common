@@ -205,11 +205,11 @@ class CheckLatticeNodeOperations(object):
 
         node.index = 2, 300, 4
         with self.assertRaises(IndexError):
-            container.update_nodes((node,))
+            container.update((node,))
 
         node.index = 2, 3, -4
         with self.assertRaises(IndexError):
-            container.update_nodes((node,))
+            container.update((node,))
 
     def test_update_nodes(self):
         container = self.container
@@ -218,7 +218,7 @@ class CheckLatticeNodeOperations(object):
         nodes = [container.get(index) for index in indices]
         for node in nodes:
             node.data = create_data_container(restrict=self.supported_cuba())
-        container.update_nodes(nodes)
+        container.update(nodes)
 
         for n in xrange(len(indices)):
             index = indices[n]
@@ -235,7 +235,7 @@ class CheckLatticeNodeOperations(object):
         # Update with full DataContainer.
         for node in nodes:
             node.data = create_data_container()
-        container.update_nodes(nodes)
+        container.update(nodes)
 
         for n in xrange(len(indices)):
             index = indices[n]

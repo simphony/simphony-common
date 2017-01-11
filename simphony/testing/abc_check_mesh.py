@@ -428,10 +428,10 @@ class CheckMeshPointOperations(CheckMeshItemOperations):
             data=create_data_container(restrict=self.supported_cuba()))
 
     operation_mapping = {
-        'get item': 'get_point',
-        'add item': 'add_points',
-        'update item': 'update_points',
-        'iter items': 'iter_points',
+        'get item': 'get',
+        'add item': 'add',
+        'update item': 'update',
+        'iter items': 'iter',
         'count items': 'count_of'}
 
     def count_items_operation(self, container, *args, **kwrds):
@@ -526,7 +526,7 @@ class CheckMeshElementOperations(CheckMeshItemOperations):
         for uid, point in zip(self.uids, self.points):
             point.uid = uid
         CheckMeshItemOperations.setUp(self)
-        self.container.add_points(self.points)
+        self.container.add(self.points)
 
     operation_mapping = {
         'get item': 'none',
@@ -589,7 +589,7 @@ class CheckMeshElementOperations(CheckMeshItemOperations):
         container = self.container
         uids = self._add_items(container)
         item = self.get_operation(container, uids[2])
-        point_uids = container.add_points([
+        point_uids = container.add([
             Point((1.0 * i, 1.0 * i, 1.0 * i))
             for i in range(self.points_range[-1])])
 
@@ -624,7 +624,7 @@ class CheckMeshElementOperations(CheckMeshItemOperations):
         items = [
             i for i in self.iter_operation(container)]
 
-        point_uids = container.add_points([
+        point_uids = container.add([
             Point((1.0 * i, 1.0 * i, 1.0 * i))
             for i in range(self.points_range[-1])])
 
@@ -665,11 +665,11 @@ class CheckMeshEdgeOperations(CheckMeshElementOperations):
             Edge, partial(compare_elements, testcase=self))
 
     operation_mapping = {
-        'get item': 'get_edge',
-        'add item': 'add_edges',
-        'update item': 'update_edges',
-        'iter items': 'iter_edges',
-        'has items': 'has_edges',
+        'get item': 'get',
+        'add item': 'add',
+        'update item': 'update',
+        'iter items': 'iter',
+        'has items': 'has',
         'count items': 'count_of'}
 
     points_range = [2]
@@ -701,11 +701,11 @@ class CheckMeshFaceOperations(CheckMeshElementOperations):
             Face, partial(compare_elements, testcase=self))
 
     operation_mapping = {
-        'get item': 'get_face',
-        'add item': 'add_faces',
-        'update item': 'update_faces',
-        'iter items': 'iter_faces',
-        'has items': 'has_faces',
+        'get item': 'get',
+        'add item': 'add',
+        'update item': 'update',
+        'iter items': 'iter',
+        'has items': 'has',
         'count items': 'count_of'}
 
     points_range = [3, 4]
@@ -737,11 +737,11 @@ class CheckMeshCellOperations(CheckMeshElementOperations):
             Cell, partial(compare_elements, testcase=self))
 
     operation_mapping = {
-        'get item': 'get_cell',
-        'add item': 'add_cells',
-        'update item': 'update_cells',
-        'iter items': 'iter_cells',
-        'has items': 'has_cells',
+        'get item': 'get',
+        'add item': 'add',
+        'update item': 'update',
+        'iter items': 'iter',
+        'has items': 'has',
         'count items': 'count_of'}
 
     points_range = range(4, 8)
