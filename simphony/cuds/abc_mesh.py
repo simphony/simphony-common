@@ -255,8 +255,6 @@ class ABCMesh(ABCDataset):
                        [CUBA.POINT, CUBA.EDGE,
                         CUBA.FACE, CUBA.CELL]))
 
-    # Deprecated methods.
-
     # Private. Need to be reimplemented by subclasses
     #
     # These methods documented behavior is as the deprecated

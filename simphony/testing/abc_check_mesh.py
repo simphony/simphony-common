@@ -370,7 +370,8 @@ class CheckMeshItemOperations(object):
 
         # when
         iterated_items = [
-            item for item in self.iter_operation(container)]
+            item for item in self.iter_operation(container,
+                                                 item_type=self.item_type)]
 
         # then
         # The order of iteration is not important in this case.
@@ -433,6 +434,8 @@ class CheckMeshPointOperations(CheckMeshItemOperations):
         'update item': 'update',
         'iter items': 'iter',
         'count items': 'count_of'}
+
+    item_type = CUBA.POINT
 
     def count_items_operation(self, container, *args, **kwrds):
         method = getattr(container, self.operation_mapping['count items'])
@@ -554,11 +557,13 @@ class CheckMeshElementOperations(CheckMeshItemOperations):
         container = self.container
 
         # container without items
-        self.assertFalse(self.has_items_operation(container))
+        self.assertFalse(self.has_items_operation(container,
+                                                  item_type=self.item_type))
 
         # container with items
         self.add_operation(container, [self.item_list[0]])
-        self.assertTrue(self.has_items_operation(container))
+        self.assertTrue(self.has_items_operation(container,
+                                                 item_type=self.item_type))
 
     def test_count_items(self):
         container = self.container
@@ -670,7 +675,7 @@ class CheckMeshEdgeOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has_items',
+        'has items': 'has_type',
         'count items': 'count_of'}
 
     points_range = [2]
@@ -706,7 +711,7 @@ class CheckMeshFaceOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has_items',
+        'has items': 'has_type',
         'count items': 'count_of'}
 
     points_range = [3, 4]
@@ -742,7 +747,7 @@ class CheckMeshCellOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has_items',
+        'has items': 'has_type',
         'count items': 'count_of'}
 
     points_range = range(4, 8)
