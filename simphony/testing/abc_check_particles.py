@@ -313,7 +313,7 @@ class CheckManipulatingParticles(object):
         uid = particle.uid
 
         # when
-        container.remove_particles([particle.uid])
+        container.remove([particle.uid])
 
         # then
         particles = self.particle_list[:]
@@ -330,7 +330,7 @@ class CheckManipulatingParticles(object):
         uids = [self.particle_list[1].uid, self.particle_list[3].uid]
 
         # when
-        container.remove_particles(uids)
+        container.remove(uids)
 
         # then
         particles = self.particle_list[:]
@@ -351,12 +351,12 @@ class CheckManipulatingParticles(object):
         # then
         with self.assertRaises(KeyError):
             # when
-            container.remove_particles([uuid.UUID(int=23325)])
+            container.remove([uuid.UUID(int=23325)])
 
         # then
         with self.assertRaises(KeyError):
             # when
-            container.remove_particles([None])
+            container.remove([None])
 
     def test_exception_when_removing_multiple_particles_with_bad_id(self):
         # given
@@ -367,12 +367,12 @@ class CheckManipulatingParticles(object):
         # then
         with self.assertRaises(KeyError):
             # when
-            container.remove_particles(uids)
+            container.remove(uids)
 
         # then
         with self.assertRaises(KeyError):
             # when
-            container.remove_particles([None])
+            container.remove([None])
 
     def test_iter_particles_when_passing_ids(self):
         # given
@@ -381,7 +381,8 @@ class CheckManipulatingParticles(object):
 
         # when
         iterated_particles = [
-            particle for particle in self.container.iter_particles(ids)]
+            particle for particle in self.container.iter(ids,
+                                                         item_type=CUBA.PARTICLE)]
 
         # then
         for particle, reference in map(None, iterated_particles, particles):
@@ -393,7 +394,8 @@ class CheckManipulatingParticles(object):
 
         # when
         iterated_particles = [
-            particle for particle in self.container.iter_particles()]
+            particle for particle in self.container.iter(
+                item_type=CUBA.PARTICLE)]
 
         # then
         # The order of iteration is not important in this case.
@@ -408,7 +410,7 @@ class CheckManipulatingParticles(object):
 
         # when
         with self.assertRaises(KeyError):
-            for particle in self.container.iter_particles(ids):
+            for particle in self.container.iter(ids):
                 pass
 
         # then
@@ -699,7 +701,7 @@ class CheckManipulatingBonds(object):
         uid = self.ids[1]
 
         # when
-        container.remove_bonds([uid])
+        container.remove([uid])
 
         # then
         bonds = self.bond_list[:]
@@ -716,7 +718,7 @@ class CheckManipulatingBonds(object):
         uids = [self.ids[1], self.ids[3]]
 
         # when
-        container.remove_bonds(uids)
+        container.remove(uids)
 
         # then
         bonds = self.bond_list[:]
@@ -734,13 +736,13 @@ class CheckManipulatingBonds(object):
         # then
         with self.assertRaises(KeyError):
             # when
-            self.container.remove_bonds([uuid.UUID(int=12124124)])
+            self.container.remove([uuid.UUID(int=12124124)])
 
     def test_exception_removing_multiple_bonds_with_missing_id(self):
         # then
         with self.assertRaises(KeyError):
             # when
-            self.container.remove_bonds([uuid.UUID(int=12124124),
+            self.container.remove([uuid.UUID(int=12124124),
                                          uuid.UUID(int=19373737)])
 
     def test_iter_bonds_when_passing_ids(self):
@@ -750,7 +752,7 @@ class CheckManipulatingBonds(object):
 
         # when
         iterated_bonds = [
-            bond for bond in self.container.iter_bonds(ids)]
+            bond for bond in self.container.iter(ids)]
 
         # then
         for bond, reference in map(None, iterated_bonds, bonds):
@@ -762,7 +764,7 @@ class CheckManipulatingBonds(object):
 
         # when
         iterated_bonds = [
-            bond for bond in self.container.iter_bonds()]
+            bond for bond in self.container.iter()]
 
         # then
         # The order of iteration is not important in this case.
@@ -777,7 +779,7 @@ class CheckManipulatingBonds(object):
 
         # when
         with self.assertRaises(KeyError):
-            for bond in self.container.iter_bonds(bonds_ids):
+            for bond in self.container.iter(bonds_ids):
                 pass
 
         # then

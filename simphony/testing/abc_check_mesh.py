@@ -622,7 +622,8 @@ class CheckMeshElementOperations(CheckMeshItemOperations):
         container = self.container
         self._add_items(container)
         items = [
-            i for i in self.iter_operation(container)]
+            i for i in self.iter_operation(container,
+                                           item_type=self.item_type)]
 
         point_uids = container.add([
             Point((1.0 * i, 1.0 * i, 1.0 * i))
@@ -669,7 +670,7 @@ class CheckMeshEdgeOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has',
+        'has items': 'has_items',
         'count items': 'count_of'}
 
     points_range = [2]
@@ -705,7 +706,7 @@ class CheckMeshFaceOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has',
+        'has items': 'has_items',
         'count items': 'count_of'}
 
     points_range = [3, 4]
@@ -741,7 +742,7 @@ class CheckMeshCellOperations(CheckMeshElementOperations):
         'add item': 'add',
         'update item': 'update',
         'iter items': 'iter',
-        'has items': 'has',
+        'has items': 'has_items',
         'count items': 'count_of'}
 
     points_range = range(4, 8)
