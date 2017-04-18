@@ -63,6 +63,23 @@ class DataContainer(dict):
             {self._restricted_mapping[kwarg]: value
              for kwarg, value in kwargs.viewitems()})
 
+    def clone(self, keys=None):
+        """
+        Returns a new object. If the keys parameter is specified,
+        the new object will contain only the specified keys and the associated
+        data. The data themselves are not copied.
+        """
+
+        keys = keys if keys is not None else self.keys()
+
+        if any(key not in CUBA for key in keys):
+            message = "Key list {!r} contains an invalid CUBA key."
+            raise ValueError(message.format(keys))
+
+        obj = DataContainer()
+        obj.update({key: self[key] for key in keys if key in self})
+        return obj
+
     def _check_arguments(self, args, kwargs):
         """ Check for the right arguments.
 
